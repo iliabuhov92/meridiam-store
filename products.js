@@ -1,0 +1,11 @@
+window.PRODUCTS=[
+{id:'iphone16pro',name:'iPhone 16 Pro',cat:'iPhone',kind:'phone',price:99990,tag:'Для творчества',memory:['128 ГБ','256 ГБ','512 ГБ'],colors:['Серебристый','Графит'],spec:{Экран:'6,3″',Чип:'A18 Pro'},tasks:['creative','daily']},
+{id:'iphone16',name:'iPhone 16',cat:'iPhone',kind:'phone',price:69990,tag:'На каждый день',memory:['128 ГБ','256 ГБ'],colors:['Белый','Графит'],spec:{Экран:'6,1″',Чип:'A18'},tasks:['daily']},
+{id:'iphone15',name:'iPhone 15',cat:'iPhone',kind:'phone',price:55990,tag:'Разумный выбор',memory:['128 ГБ','256 ГБ'],colors:['Белый','Графит'],spec:{Экран:'6,1″',Чип:'A16 Bionic'},tasks:['daily']},
+{id:'macair',name:'MacBook Air 13″',cat:'Mac',kind:'laptop',price:109990,tag:'Работай откуда угодно',memory:['16 / 512 ГБ','24 / 512 ГБ'],colors:['Серебристый','Графит'],spec:{Экран:'13,6″',Формат:'Ноутбук'},tasks:['work']},
+{id:'macpro',name:'MacBook Pro 14″',cat:'Mac',kind:'laptop',price:169990,tag:'Для больших идей',memory:['16 / 512 ГБ','24 / 512 ГБ'],colors:['Серебристый','Графит'],spec:{Экран:'14,2″',Формат:'Ноутбук'},tasks:['creative','work']},
+{id:'ipadair',name:'iPad Air 11″',cat:'iPad',kind:'tablet',price:69990,tag:'Идеи всегда рядом',memory:['128 ГБ','256 ГБ'],colors:['Серебристый','Графит'],spec:{Экран:'11″',Формат:'Планшет'},tasks:['creative']},
+{id:'airpods',name:'AirPods Pro',cat:'AirPods',kind:'buds',price:24990,tag:'Твой личный ритм',memory:['Стандарт'],colors:['Белый'],spec:{Формат:'Внутриканальные',Подключение:'Bluetooth'},tasks:['daily','work']},
+{id:'watch',name:'Apple Watch',cat:'Watch',kind:'watch',price:34990,tag:'Больше движения',memory:['Стандарт'],colors:['Серебристый','Графит'],spec:{Формат:'Часы',Подключение:'Bluetooth'},tasks:['daily']}
+];
+window.ACCESSORIES=[{id:'case',name:'Чехол для выбранной модели',price:2990,kinds:['phone'],kind:'phone',reason:'В демо подбирается отдельно для конкретной модели телефона.'},{id:'charger',name:'Адаптер USB-C 20 Вт',price:2490,kinds:['phone','tablet','buds'],kind:'charger',reason:'Базовая USB-C зарядка; кабель и скорость нужно проверять для конкретного устройства.'},{id:'sleeve',name:'Чехол для ноутбука',price:3990,kinds:['laptop'],kind:'laptop',reason:'Размер выбирается под диагональ ноутбука.'}];
