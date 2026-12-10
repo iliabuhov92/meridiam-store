@@ -4,7 +4,11 @@ from pathlib import Path
 from functools import partial
 import webbrowser
 root=Path(__file__).resolve().parent
-server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root)))
+class DemoHandler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header('Cache-Control','no-store')
+        super().end_headers()
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(DemoHandler,directory=str(root)))
 url=f'http://127.0.0.1:{server.server_port}/'
 print('Меридиам Store:',url,flush=True)
 print('Оставь это окно открытым. Для остановки нажми Ctrl+C.',flush=True)

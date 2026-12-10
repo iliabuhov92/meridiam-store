@@ -6,12 +6,12 @@
   },
   {
     "model": "book",
-    "bytes": 3776096,
-    "triangles": 50667
+    "bytes": 1520680,
+    "triangles": 84194
   },
   {
     "model": "buds",
-    "bytes": 1154736,
-    "triangles": 29492
+    "bytes": 889148,
+    "triangles": 42668
   }
 ]

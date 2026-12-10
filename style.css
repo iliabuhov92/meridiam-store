@@ -5,3 +5,5 @@
 .button-link{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border-radius:10px;border:1px solid transparent;font-size:13px;white-space:nowrap}.button-link:hover{background:#414954}.card-bottom .button-link{font-size:12px}
 
 .bundle-card>strong:last-child{display:block;margin-top:10px}.hero-image,.poster,.card-image img{mix-blend-mode:normal}.hero-image{filter:drop-shadow(0 18px 14px #252e4018)}
+
+.startup-help{max-width:720px;margin:80px auto;padding:32px;background:#fff;border:1px solid #dce0e5;border-radius:24px}.startup-help h1{font-size:clamp(24px,4vw,36px);line-height:1.15}.startup-help p{line-height:1.7;color:#58616e}
