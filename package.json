@@ -1,0 +1,10 @@
+{
+  "name": "meridiam-store-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node core.test.mjs",
+    "start": "python3 launch.py"
+  }
+}

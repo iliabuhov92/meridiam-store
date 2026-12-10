@@ -1,0 +1,17 @@
+[
+  {
+    "model": "phone",
+    "bytes": 4036592,
+    "triangles": 76107
+  },
+  {
+    "model": "book",
+    "bytes": 3776096,
+    "triangles": 50667
+  },
+  {
+    "model": "buds",
+    "bytes": 1154736,
+    "triangles": 29492
+  }
+]
