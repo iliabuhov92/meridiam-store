@@ -1,10 +1,10 @@
-import {PRODUCTS,COLORS} from './products.js?v=20261210-v7';
+import {PRODUCTS,COLORS,colorsFor} from './products.js?v=20261210-v8';
 export const findProduct=id=>PRODUCTS.find(p=>p.id===id);
 export const money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n)+' ₽';
 export const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const keyOf=x=>[x.id,x.variant,x.color].join(':');
 export function resolve(x){
- const p=findProduct(x?.id),v=p?.variants.find(v=>v.id===x.variant),c=COLORS.find(c=>c.id===x.color);
+ const p=findProduct(x?.id),v=p?.variants.find(v=>v.id===x.variant),c=colorsFor(p).find(c=>c.id===x.color);
  return p&&v&&c?{...x,product:p,config:v,finish:c,price:v.price,key:keyOf(x)}:null;
 }
 export function cleanCart(raw){
