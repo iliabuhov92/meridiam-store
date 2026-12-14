@@ -15,7 +15,7 @@ async function fixture({reduced=false,saveData=false,denied=false,mobile=false}=
  return {w,root,video,button,plays:()=>plays,view:value=>w.observer.cb([{isIntersecting:value}]),reduce:value=>{preference.matches=value;notify();},close:()=>w.happyDOM.close()};
 }
 async function test(name,run){await run();passed++;console.log('PASS '+name);}
-await test('No download before visibility, then muted looping playback',async()=>{const f=await fixture();assert(!f.video.hasAttribute('src'));f.view(true);assert(f.video.src.includes('phone-hero-v12.mp4'));assert(f.video.muted&&f.video.loop);assert(f.root.classList.contains('motion-ready'));await f.close();});
+await test('No download before visibility, then muted looping playback',async()=>{const f=await fixture();assert(!f.video.hasAttribute('src'));f.view(true);assert(f.video.src.includes('phone-hero-v13.mp4'));assert(f.video.muted&&f.video.loop);assert(f.root.classList.contains('motion-ready'));await f.close();});
 await test('Mobile source and visibility pause/resume',async()=>{const f=await fixture({mobile:true});f.view(true);assert(f.video.src.includes('mobile'));f.view(false);assert(f.video.paused);f.view(true);assert(!f.video.paused);await f.close();});
 await test('User pause survives visibility changes',async()=>{const f=await fixture();f.view(true);f.button.click();f.view(false);f.view(true);assert(f.video.paused);f.button.click();assert(!f.video.paused);await f.close();});
 await test('Loop has no replay control and resumes after returning',async()=>{const f=await fixture();f.view(true);assert(f.video.loop);f.view(false);f.view(true);assert(!f.video.paused);assert(!f.button.textContent.includes('Повторить'));await f.close();});

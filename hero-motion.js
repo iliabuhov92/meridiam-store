@@ -16,7 +16,7 @@ export function mountHeroMotion(root){
  const play=()=>{if(disposed||blocked()||!visible||document.hidden||userPaused||failed)return;video.play()?.catch(()=>{if(!disposed){userPaused=true;update();}});};
  const start=()=>{
   if(blocked()||failed||disposed)return;
-  if(!loaded){loaded=true;video.src=matchMedia('(max-width: 650px)').matches?'phone-hero-mobile-v12.mp4':'phone-hero-v12.mp4';video.load();}
+  if(!loaded){loaded=true;video.src=matchMedia('(max-width: 650px)').matches?'phone-hero-mobile-v13.mp4':'phone-hero-v13.mp4';video.load();}
   update();play();
  };
  const onPlaying=()=>{root.classList.add('motion-ready');update();};
