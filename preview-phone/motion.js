@@ -57,11 +57,11 @@
   const top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header'));
   const p=clamp((top-approach.getBoundingClientRect().top)/(approach.offsetHeight-(innerHeight-top)));
   // First dissolve to the rear pose, then begin the real camera move.
-  const travel=smooth((p-.12)/.7),position=travel*40,index=Math.floor(position);
-  if(position!==lastFrame){
-   const mix=position-index;ctx.clearRect(0,0,800,1000);ctx.globalAlpha=1-mix;ctx.drawImage(sequence[index],0,0,800,1000);
-   if(mix>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=mix;ctx.drawImage(sequence[Math.min(40,index+1)],0,0,800,1000);}
-   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';lastFrame=position;canvas.dataset.frame=String(index);
+  const travel=smooth((p-.12)/.7),index=Math.round(travel*40);
+  // Keep a single sharp pose: blending adjacent camera positions produces double edges.
+  if(index!==lastFrame){
+   ctx.clearRect(0,0,800,1000);ctx.drawImage(sequence[index],0,0,800,1000);
+   lastFrame=index;canvas.dataset.frame=String(index);
   }
   approach.style.setProperty('--frame-opacity',smooth(p/.10));
   const bottomSpace=66+Math.max(0,(document.querySelector('.hero-product').clientHeight-film.clientHeight)/2);
