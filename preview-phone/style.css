@@ -28,3 +28,6 @@
 .approach.is-enhanced .film>img,.approach.is-enhanced .film.ready video{opacity:calc(1 - var(--frame-opacity,0))}.approach.is-enhanced .film video{transition:none}
 
 .approach.is-enhanced .film{transform:translateY(var(--product-y,0px))}
+
+/* Square source frames carry real side margins; preserve their aspect ratio. */
+.approach-canvas{width:125%;height:100%;left:-12.5%;right:auto}

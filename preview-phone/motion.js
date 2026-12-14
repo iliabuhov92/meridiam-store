@@ -27,22 +27,24 @@
  // Decode before enabling the pinned chapter; failed loads retain the normal page.
  const approach=document.querySelector('.approach'),canvas=document.querySelector('.approach-canvas'),ctx=canvas.getContext('2d');
  const heroCopy=document.querySelector('.hero-copy');
- let sequence=[],sequenceReady=false,sequenceLoading=false,lastFrame=-1;
+ let frameCache=null,sequenceReady=false,sequenceLoading=false,lastFrame=-1;
  const clamp=x=>Math.max(0,Math.min(1,x));
  const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
  async function prepareApproach(){
-  if(!ctx||sequenceReady||sequenceLoading||narrow.matches||short.matches||blocked())return;
+  if(!ctx||sequenceReady||sequenceLoading||narrow.matches||short.matches||blocked()||typeof createImageBitmap!=='function')return;
   sequenceLoading=true;
   try{
-   const frames=[];
-   // Small batches avoid monopolising network connections needed by the store.
-   for(let base=0;base<=40;base+=6){
-    const batch=await Promise.all(Array.from({length:Math.min(6,41-base)},(_,j)=>new Promise((resolve,reject)=>{
-     const img=new Image();img.decoding='async';img.onload=()=>img.decode().then(()=>resolve(img),reject);img.onerror=reject;img.src=`assets/approach/${String(base+j).padStart(3,'0')}.webp`;
-    })));
-    frames.push(...batch);
+   const blobs=[];
+   // Keep compressed frames in memory. At most twelve full images are decoded.
+   for(let base=0;base<=120;base+=6){
+    const batch=await Promise.all(Array.from({length:Math.min(6,121-base)},async(_,j)=>{
+     const response=await fetch(`assets/approach-v2/${String(base+j).padStart(3,'0')}.webp`);
+     if(!response.ok)throw new Error('Frame unavailable');return response.blob();
+    }));
+    blobs.push(...batch);
    }
-   sequence=frames;sequenceReady=true;configureApproach();
+   frameCache=new PhoneFrameCache(blobs,schedule);await frameCache.prime();
+   sequenceReady=true;configureApproach();
   }catch{sequenceLoading=false;}
  }
  function configureApproach(){
@@ -57,10 +59,11 @@
   const top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header'));
   const p=clamp((top-approach.getBoundingClientRect().top)/(approach.offsetHeight-(innerHeight-top)));
   // First dissolve to the rear pose, then begin the real camera move.
-  const travel=smooth((p-.12)/.7),index=Math.round(travel*40);
+  const travel=smooth((p-.12)/.7),index=Math.round(travel*120);
   // Keep a single sharp pose: blending adjacent camera positions produces double edges.
-  if(index!==lastFrame){
-   ctx.clearRect(0,0,800,1000);ctx.drawImage(sequence[index],0,0,800,1000);
+  const bitmap=frameCache.show(index);
+  if(bitmap&&index!==lastFrame){
+   ctx.clearRect(0,0,1000,1000);ctx.drawImage(bitmap,0,0,1000,1000);
    lastFrame=index;canvas.dataset.frame=String(index);
   }
   approach.style.setProperty('--frame-opacity',smooth(p/.10));
@@ -76,7 +79,7 @@
  narrow.addEventListener('change',()=>{configureApproach();prepareApproach();});
  short.addEventListener('change',()=>{configureApproach();prepareApproach();});
  reduced.addEventListener('change',()=>{configureApproach();prepareApproach();});
- document.querySelector('.camera-mobile img').addEventListener('error',e=>{e.currentTarget.src='assets/cameras.webp';},{once:true});
+ document.querySelector('.camera-mobile img').addEventListener('error',e=>{e.currentTarget.src='assets/approach-v2/120.webp';},{once:true});
  prepareApproach();
  document.querySelectorAll('[data-color]').forEach(button=>button.addEventListener('click',()=>{
   const color=button.dataset.color;
