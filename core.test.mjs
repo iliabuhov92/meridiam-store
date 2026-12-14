@@ -21,6 +21,8 @@ test('Price ordering',()=>assert.deepEqual(filterProducts({sort:'low'}).map(p=>p
 test('Broken storage',()=>assert.deepEqual(loadState({getItem:()=>'{broken'}),{cart:[],favorites:[],comparison:[]}));
 test('Unavailable storage',()=>assert.deepEqual(loadState({getItem:()=>{throw Error();}}),{cart:[],favorites:[],comparison:[]}));
 test('Corrupt stored collections',()=>assert.deepEqual(loadState({getItem:()=>JSON.stringify({cart:'bad',favorites:['phone','phone','old'],comparison:[phone,book]})}),{cart:[],favorites:['phone'],comparison:[phone]}));
-console.log(`${passed} tests passed`);
+
 
 test('Buds white finish preserves legacy saved configuration',()=>{assert.equal(resolve(buds).finish.name,'Белый');assert.equal(resolve(phone).finish.name,'Серебристый');assert.equal(cleanCart([{...buds,qty:1}])[0].color,'silver');});
+
+console.log(`${passed} core tests passed`);
