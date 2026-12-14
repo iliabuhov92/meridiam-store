@@ -19,3 +19,12 @@ Review the first three chapters before expanding to Book and Buds. Existing shop
 
 ## Sources
 `source/render.py` reads `phone-study-v2/meridiam-phone-photo-v2.blend` from the repository working directory. Renders are original project geometry, 1000 × 1200, Cycles 64 samples, transparent background. PNG masters remain local; WebP delivery files use quality 88. The public preview uses only relative URLs, with existing v13 media in the parent directory.
+
+## Camera approach update
+The desktop opening chapter now uses 41 original 800 × 1000 transparent Blender frames: the physical camera moves from the full rear view toward the camera module. Fixed lights and the same silver material are used across every frame. Frames are blended at fractional scroll positions; native scrolling is retained. The existing looping hero film dissolves into the rear pose before the approach starts (the video and scroll sequence are not one continuous 3D scene).
+
+The camera description is now specific to the visible design, without invented photographic specifications. The duplicate camera card is removed. Edge and glass chapters still use crossfades.
+
+Mobile, reduced motion, Save-Data and failed sequence loads retain normal page flow and a single camera close-up. The full sequence is not requested on initial mobile loads. Animation is enabled only after every frame decodes. A visitor who has already scrolled past the hero keeps the static fallback to avoid a sudden layout shift.
+
+`source/render-approach.py` renders the approach using the existing own source model. `source/encode-approach.py` produces the delivery WebP files. PNG masters remain local.
