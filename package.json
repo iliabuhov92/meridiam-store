@@ -1,12 +1,13 @@
 {
   "name": "meridiam-store-demo",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node core.test.mjs",
     "start": "python3 launch.py",
-    "test:ui": "node ui.test.mjs"
+    "test:ui": "node ui.test.mjs",
+    "test:motion": "node motion.test.mjs"
   },
   "devDependencies": {
     "happy-dom": "21.0.4"
