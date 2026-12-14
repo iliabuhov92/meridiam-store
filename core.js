@@ -1,4 +1,4 @@
-import {PRODUCTS,COLORS,colorsFor} from './products.js?v=20261214-v11';
+import {PRODUCTS,COLORS,colorsFor} from './products.js?v=20261214-v12';
 export const findProduct=id=>PRODUCTS.find(p=>p.id===id);
 export const money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(n)+' ₽';
 export const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

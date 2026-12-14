@@ -27,3 +27,8 @@
 @media(prefers-reduced-motion:reduce){.hero-media video,.motion-toggle{display:none!important}}
 
 .hero:has(.hero-film){background:#e7e9ed}
+
+/* Larger product presence, preserving the complete silhouette. */
+.hero-media{width:440px}
+@media(max-width:950px){.hero-media{width:340px}}
+@media(max-width:650px){.hero-media{width:280px}}
