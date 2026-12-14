@@ -10,21 +10,23 @@
 .camera-mobile>div{max-width:460px}.camera-mobile h2,.camera-copy h2{font-size:clamp(40px,4.7vw,68px);line-height:1.04;letter-spacing:-.055em;font-weight:500;margin:0 0 26px}
 .camera-mobile p:last-child,.camera-copy p:last-child{color:var(--muted);font-size:16px;line-height:1.7;max-width:360px}.camera-mobile img{display:block;width:min(100%,620px);height:auto;margin:0 auto}
 @media(min-width:651px){
- .approach.is-enhanced{height:225svh;background:var(--surface)}
- .approach.is-enhanced .hero{position:sticky;top:var(--header);height:calc(100svh - var(--header));min-height:0}
- .approach.is-enhanced .film{width:min(100%,480px,calc((100svh - 155px)*.8));max-height:none;aspect-ratio:4/5}
- .approach.is-enhanced .hero-copy{opacity:var(--copy-opacity,1);transform:translateY(var(--copy-y,0px));pointer-events:var(--copy-events,auto)}
- .approach.is-enhanced .scroll-hint,.approach.is-enhanced .motion-toggle{opacity:var(--copy-opacity,1);pointer-events:var(--copy-events,auto)}
- .approach.is-enhanced .approach-canvas{opacity:var(--frame-opacity,0)}
- .approach.is-enhanced .camera-copy{display:block;position:absolute;left:max(7vw,28px);top:50%;width:40%;transform:translateY(calc(-50% + var(--camera-y,20px)));opacity:var(--camera-opacity,0);pointer-events:none}
- .approach.is-enhanced + .camera-mobile{display:none}
- .approach.is-enhanced .hero-product{z-index:1}
+ .motion-layout .approach{height:225svh;background:var(--surface)}
+ .motion-layout .approach .hero{position:sticky;top:var(--header);height:calc(100svh - var(--header));min-height:0}
+ .motion-layout .approach .film{width:min(100%,480px,calc((100svh - 155px)*.8));max-height:none;aspect-ratio:4/5}
+ .motion-layout .approach .hero-copy{opacity:var(--copy-opacity,1);transform:translateY(var(--copy-y,0px));pointer-events:var(--copy-events,auto)}
+ .motion-layout .approach .scroll-hint,.motion-layout .approach .motion-toggle{opacity:var(--copy-opacity,1);pointer-events:var(--copy-events,auto)}
+ .motion-layout .approach .approach-canvas{opacity:var(--frame-opacity,0)}
+ .motion-layout .approach .camera-copy{display:block;position:absolute;left:max(7vw,28px);top:50%;width:40%;transform:translateY(calc(-50% + var(--camera-y,20px)));opacity:var(--camera-opacity,0);pointer-events:none}
+ .motion-layout .approach + .camera-mobile{display:none}
+ .motion-layout .approach .hero-product{z-index:1}
 }
 @media(max-width:650px){.camera-mobile{padding:52px 24px 0;overflow:hidden}.camera-mobile h2{font-size:42px}.camera-mobile p:last-child{font-size:14px}.camera-mobile img{width:calc(100% + 48px);max-width:none;margin:10px -24px 0}.section-intro{padding-top:60px}}
-@media(prefers-reduced-motion:reduce){.approach.is-enhanced{height:auto}.approach.is-enhanced .hero{position:relative;top:auto;height:auto}.approach-canvas,.camera-copy{display:none!important}.approach.is-enhanced + .camera-mobile{display:block}.approach.is-enhanced .hero-copy,.approach.is-enhanced .scroll-hint{opacity:1;transform:none;pointer-events:auto}}
+@media(prefers-reduced-motion:reduce){.motion-layout .approach{height:auto}.motion-layout .approach .hero{position:relative;top:auto;height:auto}.approach-canvas,.camera-copy{display:none!important}.motion-layout .approach + .camera-mobile{display:block}.motion-layout .approach .hero-copy,.motion-layout .approach .scroll-hint{opacity:1;transform:none;pointer-events:auto}}
 
-.approach{position:relative}.camera-anchor{position:absolute;bottom:0;left:0}.approach.is-enhanced .camera-anchor{top:calc(97.5svh + var(--header)*.78);bottom:auto}
+.approach{position:relative}.camera-anchor{position:absolute;bottom:0;left:0}.motion-layout .approach .camera-anchor{top:calc(97.5svh + var(--header)*.78);bottom:auto}
 
-.approach.is-enhanced .film>img,.approach.is-enhanced .film.ready video{opacity:calc(1 - var(--frame-opacity,0))}.approach.is-enhanced .film video{transition:none}
+.motion-layout .approach .film>img:not(.approach-still),.motion-layout .approach .film.ready video{opacity:var(--film-opacity,1)}.motion-layout .approach .film video{transition:none}
 
-.approach.is-enhanced .film{transform:translateY(var(--product-y,0px))}
+.motion-layout .approach .film{transform:translateY(var(--product-y,0px))}
+
+.film .approach-still{position:absolute;inset:0;opacity:0;pointer-events:none}.motion-layout .approach .film .approach-still{opacity:var(--still-opacity,0)}
