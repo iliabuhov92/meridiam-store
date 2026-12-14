@@ -25,13 +25,6 @@ The desktop opening chapter now uses 41 original 800 × 1000 transparent Blender
 
 The camera description is now specific to the visible design, without invented photographic specifications. The duplicate camera card is removed. Edge and glass chapters still use crossfades.
 
-Mobile, reduced motion and Save-Data retain normal page flow and a single camera close-up. The full sequence is not requested on initial mobile loads. On eligible desktop screens the chapter height is reserved before the stylesheet paints. Failed or late sequence downloads use a still inside the same reserved chapter, without changing page length. A late sequence switches in only at the opening pose.
+Mobile, reduced motion, Save-Data and failed sequence loads retain normal page flow and a single camera close-up. The full sequence is not requested on initial mobile loads. Animation is enabled only after every frame decodes. A visitor who has already scrolled past the hero keeps the static fallback to avoid a sudden layout shift.
 
 `source/render-approach.py` renders the approach using the existing own source model. `source/encode-approach.py` produces the delivery WebP files. PNG masters remain local.
-
-## Scroll stability update
-- Time-based exponential damping (95 ms time constant) follows native scrolling; it does not intercept wheel or touch input.
-- Scene and text positions are measured at setup, resize and font readiness, not in the animation loop. The loop stops at rest and in hidden tabs.
-- A short timed fade-out/fade-in joins the loop and rear approach without overlapping conflicting poses. The handoff completes even if scrolling stops midway; it is an optical transition, not a continuous 3D turn.
-- Layout reservation precedes asset decoding. Failed sequences keep a static close-up in the same chapter. Mobile and reduced-motion layouts remain unpinned.
-- Run `node --test preview-phone/motion.test.mjs` from the store root: smoothing, reversal, 60/120 Hz timing, idle/hidden stop, failed loads, mobile/reduced motion, and the handoff boundary.
