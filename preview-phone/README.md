@@ -9,7 +9,7 @@ Native scroll selects a single sharp frame directly. No adjacent-frame blending,
 
 Delivery frames are fetched as compressed blobs in small batches. `frame-cache.js` keeps at most 12 decoded ImageBitmaps, decodes at most two concurrently, and discards stale results after a direction change. This avoids keeping all 121 full-resolution images decoded. On missing sequence files or unsupported ImageBitmap decoding, the page retains the static flow. Mobile, short viewports, reduced motion and Save-Data skip the sequence.
 
-Edge and glass chapters retain the existing still-image transitions. Silver/graphite finish controls and shopping links remain unchanged. Review Phone before expanding to Book/Buds.
+On enhanced desktop layouts, introduction, camera and body share one sticky stage. The incoming caption starts while the outgoing caption moves upward. Camera and body images move through separate vertical positions during the handoff; their poses are not crossfaded. Reverse scrolling reverses the same timeline. The original body chapter stays available in the static/mobile fallback; the glass chapter follows the shared stage. Silver/graphite finish controls and shopping links remain unchanged. Review Phone before expanding to Book/Buds.
 
 ## Sources and verification
 - `source/render-approach-v2.py`: own `phone-study-v2/meridiam-phone-photo-v2.blend`, Cycles 64 samples, Metal GPU, consistent camera positions and framing bounds.

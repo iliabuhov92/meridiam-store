@@ -31,3 +31,22 @@
 
 /* Square source frames carry real side margins; preserve their aspect ratio. */
 .approach-canvas{width:125%;height:100%;left:-12.5%;right:auto}
+
+/* One continuous stage for the introduction, camera and body chapters. */
+.body-copy,.body-product{display:none}
+@media(min-width:651px){
+ .approach.is-enhanced{height:325svh}
+ .approach.is-enhanced .hero-product{transform:translateY(var(--scene-exit-y,0px))}
+ .approach.is-enhanced .camera-copy{left:var(--scene-side,max(7vw,28px))}
+ .approach.is-enhanced .body-copy{display:block;position:absolute;left:var(--scene-side,max(7vw,28px));top:50%;width:40%;opacity:var(--body-opacity,0);transform:translateY(calc(-50% + var(--body-copy-y,420px)));pointer-events:none;z-index:2}
+ .body-copy h2{font-size:clamp(40px,4.7vw,68px);line-height:1.04;letter-spacing:-.055em;font-weight:500;margin:0 0 26px}
+ .body-copy p:last-child{color:var(--muted);font-size:16px;line-height:1.7;max-width:360px}
+ .approach.is-enhanced .body-product{position:absolute;inset:20px var(--scene-side,max(7vw,28px)) 66px 50%;display:grid;place-items:center;transform:translateY(var(--body-enter-y,110svh));pointer-events:none}
+ .body-product img{display:block;width:min(100%,480px);height:min(100%,600px);object-fit:contain}
+ .has-linked-story .story-step[data-step="1"]{display:none}
+ .has-linked-story .section-intro{padding-top:64px;padding-bottom:40px}
+ .approach.is-enhanced .camera-anchor{top:calc(105svh + var(--header));bottom:auto}
+}
+@media(min-width:1600px){.hero{--scene-side:calc((100vw - 1360px)/2)}}
+@media(min-width:651px) and (max-width:900px){.hero{--scene-side:5vw}}
+@media(prefers-reduced-motion:reduce){.body-copy,.body-product{display:none!important}.approach.is-enhanced{height:auto}.has-linked-story .story-step[data-step="1"]{display:flex}}

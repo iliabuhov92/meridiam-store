@@ -21,7 +21,12 @@
   document.querySelectorAll('.reveal').forEach(e=>ro.observe(e));document.documentElement.classList.add('js');
  }
  const steps=[...document.querySelectorAll('[data-step]')],frames=[...document.querySelectorAll('[data-frame]')];let active=-1,queued=false;
- function syncStory(){queued=false;if(narrow.matches)return;const target=innerHeight*.52;let best=0,distance=Infinity;steps.forEach((el,i)=>{const r=el.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-target);if(d<distance){distance=d;best=i;}});if(best!==active){active=best;frames.forEach((f,i)=>f.classList.toggle('is-active',i===best));document.querySelector('[data-counter]').textContent=String(best+2).padStart(2,'0');}}
+ function syncStory(){
+  queued=false;if(narrow.matches)return;
+  const target=innerHeight*.52;let best=null,distance=Infinity;
+  steps.filter(el=>el.getClientRects().length).forEach(el=>{const r=el.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-target);if(d<distance){distance=d;best=el.dataset.step;}});
+  if(best!==null&&best!==active){active=best;frames.forEach(f=>f.classList.toggle('is-active',f.dataset.frame===best));document.querySelector('[data-counter]').textContent=String(Number(best)+1).padStart(2,'0');}
+ }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(()=>{syncStory();syncApproach();});}}
  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);narrow.addEventListener('change',schedule);syncStory();
  // Decode before enabling the pinned chapter; failed loads retain the normal page.
@@ -51,13 +56,16 @@
   const enable=sequenceReady&&!narrow.matches&&!short.matches&&!blocked();
   if(enable&&!approach.classList.contains('is-enhanced')&&approach.getBoundingClientRect().bottom<0)return;
   approach.classList.toggle('is-enhanced',enable);
+  document.documentElement.classList.toggle('has-linked-story',enable);
+  syncStory();
   if(!enable){scrollPlaying=false;heroCopy.inert=false;toggle.inert=false;document.querySelector('.scroll-hint').inert=false;approach.removeAttribute('style');play();}
   syncApproach();
  }
  function syncApproach(){
   if(!approach.classList.contains('is-enhanced'))return;
   const top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header'));
-  const p=clamp((top-approach.getBoundingClientRect().top)/(approach.offsetHeight-(innerHeight-top)));
+  const progress=clamp((top-approach.getBoundingClientRect().top)/(approach.offsetHeight-(innerHeight-top)));
+  const p=clamp(progress/.58),handoff=smooth((progress-.62)/.21);
   // First dissolve to the rear pose, then begin the real camera move.
   const travel=smooth((p-.12)/.7),index=Math.round(travel*120);
   // Keep a single sharp pose: blending adjacent camera positions produces double edges.
@@ -69,11 +77,17 @@
   approach.style.setProperty('--frame-opacity',smooth(p/.10));
   const bottomSpace=66+Math.max(0,(document.querySelector('.hero-product').clientHeight-film.clientHeight)/2);
   approach.style.setProperty('--product-y',`${bottomSpace*smooth((p-.4)/.3)}px`);
-  const out=1-smooth(p/.25),incoming=smooth((p-.48)/.24);
-  approach.style.setProperty('--copy-opacity',out);approach.style.setProperty('--copy-y',`${-24*(1-out)}px`);
+  const exchange=smooth((p-.18)/.28);
+  const out=1-exchange,incoming=exchange*(1-handoff);
+  approach.style.setProperty('--copy-opacity',out);approach.style.setProperty('--copy-y',`${-420*exchange}px`);
   approach.style.setProperty('--copy-events',out<.1?'none':'auto');heroCopy.inert=out<.1;
   document.querySelector('.camera-copy').setAttribute('aria-hidden',String(incoming<.1));toggle.inert=out<.1;document.querySelector('.scroll-hint').inert=out<.1;
-  approach.style.setProperty('--camera-opacity',incoming);approach.style.setProperty('--camera-y',`${20*(1-incoming)}px`);
+  approach.style.setProperty('--camera-opacity',incoming);approach.style.setProperty('--camera-y',`${420*(1-exchange)-420*handoff}px`);
+  approach.style.setProperty('--scene-exit-y',`${-handoff*(innerHeight-top)}px`);
+  approach.style.setProperty('--body-enter-y',`${(1-handoff)*(innerHeight-top)}px`);
+  approach.style.setProperty('--body-opacity',handoff);
+  approach.style.setProperty('--body-copy-y',`${420*(1-handoff)}px`);
+  document.querySelector('.body-copy').setAttribute('aria-hidden',String(handoff<.1));
   scrollPlaying=p>.01;if(scrollPlaying)video.pause();else play();
  }
  narrow.addEventListener('change',()=>{configureApproach();prepareApproach();});
