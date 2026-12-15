@@ -1,23 +1,25 @@
-# Meridiam product story
+# Meridiam Phone — approved storyboard, first three scenes
 
-Light-grey product-first presentation, adapted from the supplied Apple style reference. Original Meridiam devices; fictional products and prices.
+Scope of this revision: autoplay hero → two-colour lineup → scroll-controlled benefits. Camera and catalogue below remain static pending the next storyboard stage. Main store files are not changed.
 
-## Movement
-Native scrolling controls a single 241-frame Phone sequence: rear view, camera approach, withdrawal and rotation along the edge to the display. The camera chapter uses the approved first 121 renders; the following 120 frames are rendered from the same Blender scene and matching camera endpoint. Captions accompany the camera, body and display stages. The frame sequence is not blended with separate still poses. The initial looping hero video remains a separate opening asset with a brief dissolve into the sequence.
+## Choreography
 
-The sticky stage releases into the finish selector, followed by a sticky Book introduction and its product link. Book currently uses the approved still render, not a new 3D sequence.
+One original Blender model, constant central pivot, camera and lens. 240 rendered poses make a complete 360° turn. The hero plays at 30 poses/sec (8-second revolution). On first scroll, a monotonic Hermite curve completes the forward turn to the exact rear lineup pose; the lineup transition starts only after docking. No wheel/touch interception, scroll locking or synthetic page scrolling.
 
-## Visual system
-Light-grey foundation, graphite type, blue reserved for restrained accents. Strong display hierarchy, minimal explanatory copy, no decorative card shadows. Book media uses 28px corners. No wholesale adoption of the reference's black theme.
+The native sticky stage occupies 700svh. The rendered narrative progress follows native scroll with a time-based 120ms response. First 18% introduces the matching graphite pose; 18–34% holds the two colours; 34–48% removes graphite and turns silver to the screen; 48–100% performs another complete turn while four benefits appear. Reverse scrolling retraces the same composition. Mobile puts copy above the product and shows one benefit at a time.
 
-## Delivery and fallback
-Frames 000–120: 1000px originals. New rotation renders use 720px web resolution, Cycles 24 samples with denoising (early completed frames retain higher resolution). All are drawn into the same square canvas at the same aspect ratio. WebP quality 90. Decoded cache capped at 12 frames, at most 2 concurrent decodes. Native scroll without wheel interception or added inertia.
+## Assets
 
-Mobile, short windows, reduced motion, Save-Data and failed sequence loading retain readable static sections. New camera work lives in source/render-story.py. Source PNGs and Blender files remain local. Delivery WebPs are published.
+`source/render-orbit.py`: Cycles, 768×1024, 32 samples, denoised, alpha. The camera is fitted against every fifth pose before rendering, using a constant lens thereafter. `assets/meridiam-screen.png` is a mobile screenshot of the user's public Meridiam website, captured on 15.12.2026. Corrected UV orientation preserves readable screen text. Matching graphite frame uses the same geometry, camera and pose.
 
-Validate with node --test preview-phone/frame-cache.test.mjs and browser review of forward/reverse scrolling, end release, finish controls and mobile fallback. Rendering quality and perceived smoothness require visual review; passing code tests does not certify them.
+`source/encode-orbit.py`: WebP quality 90, transparent. Blender/PNG originals stay local. Delivery uses 240 frames and one graphite still. The experimental Eevee control images are not delivery assets.
 
-## Shared stage revision
-Desktop enhancement mounts the existing finish controls and Book section inside the same sticky hero. One 650svh timeline drives the Phone sequence (0–57%), Phone-to-finish handoff (57–70%), interactive finish hold (70–80%), finish-to-Book handoff (80–95%) and Book hold before release. Images translate/scale while opacity and captions change together. This is a composed transition between existing assets, not a geometric morph. Mobile/reduced-motion restores the same DOM sections to their original document positions; inactive stage controls are inert.
+## Resilience and verification
 
-Phone-to-Book pilot: an opaque Book panel rises over the retained finish scene. The Phone stays anchored and gently reduces scale; it does not crossfade into the laptop. Text exits before panel arrival. Both directions scrub the same transition.
+Reduced motion, Save-Data and failed loading fall back to normal static content without a long sticky spacer. Hidden-tab/offscreen animation stops. Pause control stops autoplay. Only 16 decoded frames are retained, with 2 decodes in flight; compressed source frames are retained for reversible scrubbing. There is no adjacent-frame crossfade that would duplicate edges.
+
+Run `node --test preview-phone/timeline.test.mjs preview-phone/frame-cache.test.mjs`. Tests cover docking continuity/monotonicity from arbitrary autoplay phases, full rotation, deterministic mobile/desktop mapping, cache bounds, rapid direction changes and decode failure.
+
+Browser review must additionally cover hero rotation, docking, forward/reverse scrolling, readable screen orientation, mobile copy placement, reduced-motion fallback and links. Tests alone do not establish perceived cinematic quality.
+
+Previous preview HTML/CSS/JS is backed up locally in `source/checkpoints-20261215/`.
