@@ -41,9 +41,9 @@
   try{
    const blobs=[];
    // Keep compressed frames in memory. At most twelve full images are decoded.
-   for(let base=0;base<=120;base+=6){
-    const batch=await Promise.all(Array.from({length:Math.min(6,121-base)},async(_,j)=>{
-     const response=await fetch(`assets/approach-v2/${String(base+j).padStart(3,'0')}.webp`);
+   for(let base=0;base<=240;base+=6){
+    const batch=await Promise.all(Array.from({length:Math.min(6,241-base)},async(_,j)=>{
+     const response=await fetch(`assets/story/${String(base+j).padStart(3,'0')}.webp`);
      if(!response.ok)throw new Error('Frame unavailable');return response.blob();
     }));
     blobs.push(...batch);
@@ -67,7 +67,7 @@
   const progress=clamp((top-approach.getBoundingClientRect().top)/(approach.offsetHeight-(innerHeight-top)));
   const p=clamp(progress/.43),handoff=smooth((progress-.46)/.155),glass=smooth((progress-.75)/.17);
   // First dissolve to the rear pose, then begin the real camera move.
-  const travel=smooth((p-.12)/.7),index=Math.round(travel*120);
+  const travel=smooth((p-.12)/.7),index=progress<=.43?Math.round(travel*120):120+Math.round(smooth((progress-.43)/.49)*120);
   // Keep a single sharp pose: blending adjacent camera positions produces double edges.
   const bitmap=frameCache.show(index);
   if(bitmap&&index!==lastFrame){
@@ -76,7 +76,7 @@
   }
   approach.style.setProperty('--frame-opacity',smooth(p/.10));
   const bottomSpace=66+Math.max(0,(document.querySelector('.hero-product').clientHeight-film.clientHeight)/2);
-  approach.style.setProperty('--product-y',`${bottomSpace*smooth((p-.4)/.3)}px`);
+  approach.style.setProperty('--product-y',`${bottomSpace*smooth((p-.4)/.3)*(1-smooth((progress-.43)/.22))}px`);
   const exchange=smooth((p-.18)/.28);
   const out=1-exchange,incoming=exchange*(1-handoff);
   approach.style.setProperty('--copy-opacity',out);approach.style.setProperty('--copy-y',`${-420*exchange}px`);

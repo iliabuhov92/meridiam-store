@@ -1,31 +1,18 @@
-# Phone — visual prototype
+# Meridiam product story
 
-Approved direction: mostly light grey scenes, Phone leads the hero, one deep blue Buds scene later. This isolated review page does not replace the store homepage. Devices and prices are fictional.
+Light-grey product-first presentation, adapted from the supplied Apple style reference. Original Meridiam devices; fictional products and prices.
 
-## Current camera approach
-121 original Blender frames, 1000 × 1000, fixed studio lights. The expanded source frame preserves both side edges and the top throughout the camera move; lower-body cropping is intentional. The square canvas is displayed at its true aspect ratio, with side overscan around the portrait hero film. `control-frames.html` presents the opening, midpoint and closing renders.
+## Movement
+Native scrolling controls a single 241-frame Phone sequence: rear view, camera approach, withdrawal and rotation along the edge to the display. The camera chapter uses the approved first 121 renders; the following 120 frames are rendered from the same Blender scene and matching camera endpoint. Captions accompany the camera, body and display stages. The frame sequence is not blended with separate still poses. The initial looping hero video remains a separate opening asset with a brief dissolve into the sequence.
 
-Native scroll selects a single sharp frame directly. No adjacent-frame blending, artificial scroll damping, wheel interception or delayed progress. The existing v13 looping video still leads the hero, with the existing brief dissolve into the rear camera pose: these remain two separate media sequences, not one continuous 3D scene.
+The sticky stage releases into the finish selector, followed by a sticky Book introduction and its product link. Book currently uses the approved still render, not a new 3D sequence.
 
-Delivery frames are fetched as compressed blobs in small batches. `frame-cache.js` keeps at most 12 decoded ImageBitmaps, decodes at most two concurrently, and discards stale results after a direction change. This avoids keeping all 121 full-resolution images decoded. On missing sequence files or unsupported ImageBitmap decoding, the page retains the static flow. Mobile, short viewports, reduced motion and Save-Data skip the sequence.
+## Visual system
+Light-grey foundation, graphite type, blue reserved for restrained accents. Strong display hierarchy, minimal explanatory copy, no decorative card shadows. Book media uses 28px corners. No wholesale adoption of the reference's black theme.
 
-On enhanced desktop layouts, introduction, camera and body share one sticky stage. The incoming caption starts while the outgoing caption moves upward. Camera and body images move through separate vertical positions during the handoff; their poses are not crossfaded. Reverse scrolling reverses the same timeline. The original body chapter stays available in the static/mobile fallback; the glass chapter follows the shared stage. Silver/graphite finish controls and shopping links remain unchanged. Review Phone before expanding to Book/Buds.
+## Delivery and fallback
+Frames 000–120: 1000px originals. New rotation renders use 720px web resolution, Cycles 24 samples with denoising (early completed frames retain higher resolution). All are drawn into the same square canvas at the same aspect ratio. WebP quality 90. Decoded cache capped at 12 frames, at most 2 concurrent decodes. Native scroll without wheel interception or added inertia.
 
-## Sources and verification
-- `source/render-approach-v2.py`: own `phone-study-v2/meridiam-phone-photo-v2.blend`, Cycles 64 samples, Metal GPU, consistent camera positions and framing bounds.
-- `source/encode-approach-v2.py`: WebP quality 90, transparent background. PNG masters stay local.
-- `frame-cache.test.mjs`: run `node --test preview-phone/frame-cache.test.mjs` from the store root. Covers direction changes, memory limit, disposal and decoder failures.
-- Render edge audit checks alpha at the top, left and right boundaries of every source frame. This does not certify subjective smoothness on every device; live browser review is also required.
+Mobile, short windows, reduced motion, Save-Data and failed sequence loading retain readable static sections. New camera work lives in source/render-story.py. Source PNGs and Blender files remain local. Delivery WebPs are published.
 
-## Overall storyboard
-1. Phone introduction and shopping link.
-2. Camera, body edge and glass.
-3. Finishes and configuration.
-4. Book: profile, lid opening, screen and keyboard.
-5. Buds: deep blue scene, case, plastic and metal details.
-6. The three devices together.
-7. Catalogue, configurations, service information and demo checkout.
-
-The scroll-driven stage now includes the glass chapter: introduction → camera → body → screen, then the finish selector. All handoffs use native scroll position and reverse with scrolling. Static fallback retains all chapters.
-
-Pinned scene revision: device views stay in the right-hand stage. Scroll-controlled vertical masks reveal the next stationary view without overlapping transparent poses or translating devices offscreen. Captions retain their vertical slide transition. The initial camera approach remains the original frame sequence.
+Validate with node --test preview-phone/frame-cache.test.mjs and browser review of forward/reverse scrolling, end release, finish controls and mobile fallback. Rendering quality and perceived smoothness require visual review; passing code tests does not certify them.
