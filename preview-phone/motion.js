@@ -65,7 +65,7 @@
   if(!approach.classList.contains('is-enhanced'))return;
   const top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header'));
   const progress=clamp((top-approach.getBoundingClientRect().top)/(approach.offsetHeight-(innerHeight-top)));
-  const p=clamp(progress/.58),handoff=smooth((progress-.62)/.21);
+  const p=clamp(progress/.43),handoff=smooth((progress-.46)/.155),glass=smooth((progress-.75)/.17);
   // First dissolve to the rear pose, then begin the real camera move.
   const travel=smooth((p-.12)/.7),index=Math.round(travel*120);
   // Keep a single sharp pose: blending adjacent camera positions produces double edges.
@@ -83,11 +83,16 @@
   approach.style.setProperty('--copy-events',out<.1?'none':'auto');heroCopy.inert=out<.1;
   document.querySelector('.camera-copy').setAttribute('aria-hidden',String(incoming<.1));toggle.inert=out<.1;document.querySelector('.scroll-hint').inert=out<.1;
   approach.style.setProperty('--camera-opacity',incoming);approach.style.setProperty('--camera-y',`${420*(1-exchange)-420*handoff}px`);
+  approach.style.setProperty('--camera-product-opacity',1-smooth((handoff-.8)/.2));
   approach.style.setProperty('--scene-exit-y',`${-handoff*(innerHeight-top)}px`);
-  approach.style.setProperty('--body-enter-y',`${(1-handoff)*(innerHeight-top)}px`);
-  approach.style.setProperty('--body-opacity',handoff);
-  approach.style.setProperty('--body-copy-y',`${420*(1-handoff)}px`);
-  document.querySelector('.body-copy').setAttribute('aria-hidden',String(handoff<.1));
+  approach.style.setProperty('--body-enter-y',`${(1-handoff-glass)*(innerHeight-top)}px`);
+  approach.style.setProperty('--body-opacity',handoff*(1-glass));
+  approach.style.setProperty('--body-copy-y',`${420*(1-handoff-glass)}px`);
+  document.querySelector('.body-copy').setAttribute('aria-hidden',String(handoff*(1-glass)<.1));
+  approach.style.setProperty('--glass-opacity',glass);
+  approach.style.setProperty('--glass-y',`${(1-glass)*(innerHeight-top)}px`);
+  approach.style.setProperty('--glass-copy-y',`${420*(1-glass)}px`);
+  document.querySelector('.glass-copy').setAttribute('aria-hidden',String(glass<.1));
   scrollPlaying=p>.01;if(scrollPlaying)video.pause();else play();
  }
  narrow.addEventListener('change',()=>{configureApproach();prepareApproach();});

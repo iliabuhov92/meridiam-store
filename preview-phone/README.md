@@ -25,3 +25,5 @@ On enhanced desktop layouts, introduction, camera and body share one sticky stag
 5. Buds: deep blue scene, case, plastic and metal details.
 6. The three devices together.
 7. Catalogue, configurations, service information and demo checkout.
+
+The scroll-driven stage now includes the glass chapter: introduction → camera → body → screen, then the finish selector. All handoffs use native scroll position and reverse with scrolling. Static fallback retains all chapters.

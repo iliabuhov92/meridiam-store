@@ -50,3 +50,14 @@
 @media(min-width:1600px){.hero{--scene-side:calc((100vw - 1360px)/2)}}
 @media(min-width:651px) and (max-width:900px){.hero{--scene-side:5vw}}
 @media(prefers-reduced-motion:reduce){.body-copy,.body-product{display:none!important}.approach.is-enhanced{height:auto}.has-linked-story .story-step[data-step="1"]{display:flex}}
+
+/* Each chapter is scrubbed by native scroll, including the glass handoff. */
+@media(min-width:651px){
+ .approach.is-enhanced{height:425svh}
+ .has-linked-story .details{display:none}
+ .approach.is-enhanced .glass-copy{opacity:var(--glass-opacity,0);transform:translateY(calc(-50% + var(--glass-copy-y,420px)))}
+ .approach.is-enhanced .glass-product{transform:translateY(var(--glass-y,110svh))}
+}
+@media(prefers-reduced-motion:reduce){.has-linked-story .details{display:block}.approach.is-enhanced{height:auto}}
+
+.approach.is-enhanced .hero-product{opacity:var(--camera-product-opacity,1)}
