@@ -32,6 +32,19 @@
  // Decode before enabling the pinned chapter; failed loads retain the normal page.
  const approach=document.querySelector('.approach'),canvas=document.querySelector('.approach-canvas'),ctx=canvas.getContext('2d');
  const heroCopy=document.querySelector('.hero-copy');
+ const hero=document.querySelector('.hero'),finish=document.querySelector('.finish'),book=document.querySelector('.book-intro');
+ const finishHome=document.createComment('finish-home'),bookHome=document.createComment('book-home');
+ finish.before(finishHome);book.before(bookHome);
+ const finishAnchor=document.createElement('span');finishAnchor.className='finish-anchor';
+ function mountChapters(enable){
+  if(enable){
+   finish.removeAttribute('id');finishAnchor.id='finish';approach.append(finishAnchor);
+   hero.append(finish,book);finish.querySelectorAll('img').forEach(img=>img.loading='eager');book.querySelector('img').loading='eager';
+  }else{
+   finishAnchor.remove();finish.id='finish';finishHome.after(finish);bookHome.after(book);
+   finish.inert=false;book.inert=false;finish.removeAttribute('aria-hidden');book.removeAttribute('aria-hidden');
+  }
+ }
  let frameCache=null,sequenceReady=false,sequenceLoading=false,lastFrame=-1;
  const clamp=x=>Math.max(0,Math.min(1,x));
  const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
@@ -55,6 +68,7 @@
  function configureApproach(){
   const enable=sequenceReady&&!narrow.matches&&!short.matches&&!blocked();
   if(enable&&!approach.classList.contains('is-enhanced')&&approach.getBoundingClientRect().bottom<0)return;
+  mountChapters(enable);
   approach.classList.toggle('is-enhanced',enable);
   document.documentElement.classList.toggle('has-linked-story',enable);
   syncStory();
@@ -64,7 +78,23 @@
  function syncApproach(){
   if(!approach.classList.contains('is-enhanced'))return;
   const top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header'));
-  const progress=clamp((top-approach.getBoundingClientRect().top)/(approach.offsetHeight-(innerHeight-top)));
+  const total=clamp((top-approach.getBoundingClientRect().top)/(approach.offsetHeight-(innerHeight-top)));
+  const progress=clamp(total/.57);
+  const color=smooth((total-.57)/.13),next=smooth((total-.80)/.15);
+  approach.style.setProperty('--color-progress',color);
+  approach.style.setProperty('--phone-opacity',1-color);
+  approach.style.setProperty('--phone-x',`${-95*color}%`);
+  approach.style.setProperty('--phone-scale',1-.12*color);
+  approach.style.setProperty('--finish-opacity',color*(1-next));
+  approach.style.setProperty('--finish-x',`${65*(1-color)-85*next}%`);
+  approach.style.setProperty('--finish-scale',1-.12*next);
+  approach.style.setProperty('--finish-copy-y',`${420*(1-color)-420*next}px`);
+  approach.style.setProperty('--book-opacity',next);
+  approach.style.setProperty('--book-x',`${85*(1-next)}%`);
+  approach.style.setProperty('--book-copy-y',`${420*(1-next)}px`);
+  approach.style.setProperty('--scene-bg',`rgb(${231+14*next},${233+12*next},${237+10*next})`);
+  finish.inert=color<.85||next>.15;book.inert=next<.85;
+  finish.setAttribute('aria-hidden',String(color<.05||next>.95));book.setAttribute('aria-hidden',String(next<.05));
   const p=clamp(progress/.43),handoff=smooth((progress-.46)/.155),glass=smooth((progress-.75)/.17);
   // First dissolve to the rear pose, then begin the real camera move.
   const travel=smooth((p-.12)/.7),index=progress<=.43?Math.round(travel*120):120+Math.round(smooth((progress-.43)/.49)*120);
@@ -91,10 +121,10 @@
   approach.style.setProperty('--body-opacity',handoff*(1-glass));
   approach.style.setProperty('--body-copy-y',`${420*(1-handoff-glass)}px`);
   document.querySelector('.body-copy').setAttribute('aria-hidden',String(handoff*(1-glass)<.1));
-  approach.style.setProperty('--glass-opacity',glass);
+  approach.style.setProperty('--glass-opacity',glass*(1-color));
   approach.style.setProperty('--glass-y',`${(1-glass)*(innerHeight-top)}px`);
-  approach.style.setProperty('--glass-copy-y',`${420*(1-glass)}px`);
-  document.querySelector('.glass-copy').setAttribute('aria-hidden',String(glass<.1));
+  approach.style.setProperty('--glass-copy-y',`${420*(1-glass)-420*color}px`);
+  document.querySelector('.glass-copy').setAttribute('aria-hidden',String(glass*(1-color)<.1));
   scrollPlaying=p>.01;if(scrollPlaying)video.pause();else play();
  }
  narrow.addEventListener('change',()=>{configureApproach();prepareApproach();});

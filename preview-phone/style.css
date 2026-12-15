@@ -87,3 +87,25 @@
 
 .book-stage img{height:auto;max-height:calc(100svh - 200px);object-fit:contain}
 @media(max-width:650px){.book-stage img{max-height:none}}
+
+/* Shared stage: Phone → finish selection → Book. All poses scrub one timeline. */
+@media(min-width:651px){
+ .approach.is-enhanced{height:650svh}
+ .approach.is-enhanced .hero{background:var(--scene-bg,var(--surface))}
+ .approach.is-enhanced .hero-product{opacity:var(--phone-opacity,1);transform:translateX(var(--phone-x,0%)) scale(var(--phone-scale,1));transform-origin:center}
+ .approach.is-enhanced .finish,.approach.is-enhanced .book-intro{position:absolute;inset:0;min-height:0;margin:0;background:transparent;z-index:4}
+ .approach.is-enhanced .finish{opacity:var(--finish-opacity,0);padding:35px max(7vw,28px);gap:20px}
+ .approach.is-enhanced .finish-copy{opacity:1;transform:translateY(var(--finish-copy-y,90px));transition:none}
+ .approach.is-enhanced .finish-product{height:calc(100svh - var(--header) - 70px);max-height:650px;transform:translateX(var(--finish-x,12%)) scale(var(--finish-scale,1))}
+ .approach.is-enhanced .finish-product img{animation:none}
+ .approach.is-enhanced .finish h2{font-size:clamp(40px,4.7vw,68px)}
+ .approach.is-enhanced .finish-description{margin:18px 0}
+ .approach.is-enhanced .color-name{margin:12px 0 18px}
+ .approach.is-enhanced .book-intro{opacity:var(--book-opacity,0);pointer-events:none}
+ .approach.is-enhanced .book-intro:not([inert]){pointer-events:auto}
+ .approach.is-enhanced .book-stage{position:absolute;inset:0;min-height:0;padding:35px max(7vw,28px)}
+ .approach.is-enhanced .book-copy{transform:translateY(var(--book-copy-y,180px))}
+ .approach.is-enhanced .book-stage img{transform:translateX(var(--book-x,45%));max-height:calc(100svh - var(--header) - 100px)}
+ .finish-anchor{position:absolute;top:calc(385svh + 76px);left:0;width:1px;height:1px}
+}
+@media(prefers-reduced-motion:reduce){.approach.is-enhanced{height:auto}}

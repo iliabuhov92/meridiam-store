@@ -16,3 +16,6 @@ Frames 000–120: 1000px originals. New rotation renders use 720px web resolutio
 Mobile, short windows, reduced motion, Save-Data and failed sequence loading retain readable static sections. New camera work lives in source/render-story.py. Source PNGs and Blender files remain local. Delivery WebPs are published.
 
 Validate with node --test preview-phone/frame-cache.test.mjs and browser review of forward/reverse scrolling, end release, finish controls and mobile fallback. Rendering quality and perceived smoothness require visual review; passing code tests does not certify them.
+
+## Shared stage revision
+Desktop enhancement mounts the existing finish controls and Book section inside the same sticky hero. One 650svh timeline drives the Phone sequence (0–57%), Phone-to-finish handoff (57–70%), interactive finish hold (70–80%), finish-to-Book handoff (80–95%) and Book hold before release. Images translate/scale while opacity and captions change together. This is a composed transition between existing assets, not a geometric morph. Mobile/reduced-motion restores the same DOM sections to their original document positions; inactive stage controls are inert.
