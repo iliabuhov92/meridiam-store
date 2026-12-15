@@ -19,3 +19,5 @@ Validate with node --test preview-phone/frame-cache.test.mjs and browser review 
 
 ## Shared stage revision
 Desktop enhancement mounts the existing finish controls and Book section inside the same sticky hero. One 650svh timeline drives the Phone sequence (0–57%), Phone-to-finish handoff (57–70%), interactive finish hold (70–80%), finish-to-Book handoff (80–95%) and Book hold before release. Images translate/scale while opacity and captions change together. This is a composed transition between existing assets, not a geometric morph. Mobile/reduced-motion restores the same DOM sections to their original document positions; inactive stage controls are inert.
+
+Phone-to-Book pilot: an opaque Book panel rises over the retained finish scene. The Phone stays anchored and gently reduces scale; it does not crossfade into the laptop. Text exits before panel arrival. Both directions scrub the same transition.

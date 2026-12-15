@@ -85,11 +85,14 @@
   approach.style.setProperty('--phone-opacity',1-color);
   approach.style.setProperty('--phone-x',`${-95*color}%`);
   approach.style.setProperty('--phone-scale',1-.12*color);
-  approach.style.setProperty('--finish-opacity',color*(1-next));
-  approach.style.setProperty('--finish-x',`${65*(1-color)-85*next}%`);
-  approach.style.setProperty('--finish-scale',1-.12*next);
+  approach.style.setProperty('--finish-opacity',color);
+  approach.style.setProperty('--finish-x',`${65*(1-color)}%`);
+  approach.style.setProperty('--finish-scale',1-.08*next);
   approach.style.setProperty('--finish-copy-y',`${420*(1-color)-420*next}px`);
-  approach.style.setProperty('--book-opacity',next);
+  approach.style.setProperty('--book-opacity',next>0?1:0);
+  approach.style.setProperty('--book-panel-y',`${100*(1-next)}%`);
+  approach.style.setProperty('--book-content-y',`${40*(1-next)}px`);
+  approach.style.setProperty('--finish-copy-opacity',1-smooth(next/.55));
   approach.style.setProperty('--book-x',`${85*(1-next)}%`);
   approach.style.setProperty('--book-copy-y',`${420*(1-next)}px`);
   approach.style.setProperty('--scene-bg',`rgb(${231+14*next},${233+12*next},${237+10*next})`);

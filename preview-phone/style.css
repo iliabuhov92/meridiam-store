@@ -109,3 +109,13 @@
  .finish-anchor{position:absolute;top:calc(385svh + 76px);left:0;width:1px;height:1px}
 }
 @media(prefers-reduced-motion:reduce){.approach.is-enhanced{height:auto}}
+
+/* Phone → Book: the next opaque scene rises over the retained Phone stage. */
+@media(min-width:651px){
+ .approach.is-enhanced .book-intro{z-index:5;background:#f5f5f7;transform:translateY(var(--book-panel-y,100%));border-radius:28px 28px 0 0;overflow:hidden}
+ .approach.is-enhanced .book-stage{transform:translateY(var(--book-content-y,40px))}
+ .approach.is-enhanced .book-copy,.approach.is-enhanced .book-stage img{transform:none}
+ .approach.is-enhanced .finish-copy{opacity:var(--finish-copy-opacity,1)}
+ .handoff-anchor{position:absolute;top:calc(440svh + 61px);left:0;width:1px;height:1px}
+}
+@media(max-width:650px){.handoff-anchor{display:none}}
