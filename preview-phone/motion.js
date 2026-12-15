@@ -83,7 +83,9 @@
   approach.style.setProperty('--copy-events',out<.1?'none':'auto');heroCopy.inert=out<.1;
   document.querySelector('.camera-copy').setAttribute('aria-hidden',String(incoming<.1));toggle.inert=out<.1;document.querySelector('.scroll-hint').inert=out<.1;
   approach.style.setProperty('--camera-opacity',incoming);approach.style.setProperty('--camera-y',`${420*(1-exchange)-420*handoff}px`);
-  approach.style.setProperty('--camera-product-opacity',1-smooth((handoff-.8)/.2));
+  approach.style.setProperty('--camera-product-opacity',1);
+  approach.style.setProperty('--body-reveal',`${handoff*100}%`);
+  approach.style.setProperty('--glass-reveal',`${glass*100}%`);
   approach.style.setProperty('--scene-exit-y',`${-handoff*(innerHeight-top)}px`);
   approach.style.setProperty('--body-enter-y',`${(1-handoff-glass)*(innerHeight-top)}px`);
   approach.style.setProperty('--body-opacity',handoff*(1-glass));

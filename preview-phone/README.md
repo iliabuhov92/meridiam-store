@@ -27,3 +27,5 @@ On enhanced desktop layouts, introduction, camera and body share one sticky stag
 7. Catalogue, configurations, service information and demo checkout.
 
 The scroll-driven stage now includes the glass chapter: introduction → camera → body → screen, then the finish selector. All handoffs use native scroll position and reverse with scrolling. Static fallback retains all chapters.
+
+Pinned scene revision: device views stay in the right-hand stage. Scroll-controlled vertical masks reveal the next stationary view without overlapping transparent poses or translating devices offscreen. Captions retain their vertical slide transition. The initial camera approach remains the original frame sequence.

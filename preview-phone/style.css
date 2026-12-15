@@ -61,3 +61,11 @@
 @media(prefers-reduced-motion:reduce){.has-linked-story .details{display:block}.approach.is-enhanced{height:auto}}
 
 .approach.is-enhanced .hero-product{opacity:var(--camera-product-opacity,1)}
+
+/* Pinned product: wipe between stationary views, never translate the device out. */
+@media(min-width:651px){
+ .approach.is-enhanced .hero-product{transform:none;clip-path:inset(0 0 var(--body-reveal,0%) 0)}
+ .approach.is-enhanced .body-product{transform:none;clip-path:inset(calc(100% - var(--body-reveal,0%)) 0 var(--glass-reveal,0%) 0)}
+ .approach.is-enhanced .glass-product{transform:none;clip-path:inset(calc(100% - var(--glass-reveal,0%)) 0 0 0)}
+ .approach.is-enhanced .hero-product,.approach.is-enhanced .body-product{transition:none}
+}
