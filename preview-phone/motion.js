@@ -1,8 +1,10 @@
-import {clamp,mix,composition,OpeningHandoff,HANDOFF_END,FRAME_COUNT} from './timeline.mjs?v=staged3';
+import {FrameLoader} from './asset-loader.mjs?v=loading4';
+import {clamp,mix,composition,OpeningHandoff,HANDOFF_END,FRAME_COUNT} from './timeline.mjs?v=loading4';
 const root=document.querySelector('.narrative'),stage=root.querySelector('.stage');
 const primary=root.querySelector('.primary'),secondary=root.querySelector('.secondary');
 const canvas=primary.querySelector('canvas'),context=canvas.getContext('2d'),video=primary.querySelector('video');
 video.muted=true;
+const poster=primary.querySelector('.poster');
 const intro=root.querySelector('.intro'),colors=root.querySelector('.colors-copy'),benefits=root.querySelector('.benefits-copy');
 const silverLabel=root.querySelector('.silver-label'),graphiteLabel=root.querySelector('.graphite-label');
 const items=[...benefits.querySelectorAll('li')],pause=root.querySelector('.pause'),hint=root.querySelector('.hint');
@@ -12,9 +14,10 @@ let progress=0,lastDraw=-1,visible=true,raw=0;
 const blocked=()=>reduced.matches||compact.matches||Boolean(navigator.connection?.saveData);
 function opacity(el,value){el.style.opacity=value;el.setAttribute('aria-hidden',String(value<.05));el.inert=value<.05;}
 function measure(){const header=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header'));raw=clamp((header-root.getBoundingClientRect().top)/(root.offsetHeight-stage.offsetHeight));}
-function draw(frame){const target=((Math.round(frame)%FRAME_COUNT)+FRAME_COUNT)%FRAME_COUNT;
- const exact=cache.show(target),sample=exact?{bitmap:exact,index:target}:cache.nearest(target,12);
- if(sample&&sample.index!==lastDraw){context.clearRect(0,0,768,1024);context.drawImage(sample.bitmap,0,0,768,1024);lastDraw=sample.index;canvas.dataset.frame=sample.index;}}
+function draw(frame,prefetch=true){const target=((Math.round(frame)%FRAME_COUNT)+FRAME_COUNT)%FRAME_COUNT;
+ const exact=prefetch?cache.show(target):cache.cache.get(target),sample=exact?{bitmap:exact,index:target}:cache.nearest(target,12);
+ if(sample&&sample.index!==lastDraw){context.clearRect(0,0,768,1024);context.drawImage(sample.bitmap,0,0,768,1024);lastDraw=sample.index;canvas.dataset.frame=sample.index;root.classList.add('has-orbit');}
+ if(!sample&&lastDraw<0){poster.src=target>=85&&target<=155?'assets/orbit/120.webp':'assets/orbit/000.webp';root.classList.remove('has-orbit');}}
 function paint(p){const m=mobile.matches,c=composition(p,m),y=c.y;
  primary.style.left=`${100*c.x}%`;primary.style.top=`${y}%`;primary.style.transform=`translate(-50%,-50%) scale(${c.size})`;
  secondary.style.left=`${100*(c.graphiteX+(1-c.graphiteArrival)*1.1)}%`;secondary.style.top=`${m?58:55}%`;secondary.style.transform=`translate(-50%,-50%) scale(${c.graphiteSize})`;
@@ -29,23 +32,23 @@ function paint(p){const m=mobile.matches,c=composition(p,m),y=c.y;
 }
 function wake(){if(!raf&&ready&&!blocked()&&!document.hidden&&visible)raf=requestAnimationFrame(tick);}
 function tick(now){raf=0;const dt=Math.min(.05,(now-(lastTime||now))/1000);lastTime=now;measure();
- if(phase==='auto'&&raw>0){angle=video.readyState>=2?video.currentTime*30:0;handoff=new OpeningHandoff(angle);video.pause();if(video.readyState>=2)context.drawImage(video,0,0,768,1024);lastDraw=-1;root.classList.remove('is-autoplay');phase='handoff';}
+ if(phase==='auto'&&raw>0){angle=video.readyState>=2?video.currentTime*30:0;handoff=new OpeningHandoff(angle);video.pause();if(video.readyState>=2)context.drawImage(video,0,0,768,1024);lastDraw=-1;if(video.readyState>=2)root.classList.add('has-orbit');root.classList.remove('is-autoplay');phase='handoff';}
  if(phase==='auto'){
-  root.classList.toggle('is-autoplay',video.readyState>=2);paint(0);
+  root.classList.toggle('is-autoplay',video.readyState>=2&&!video.error);paint(0);draw(0,false);
  }else{
   progress=mix(progress,raw,1-Math.exp(-dt/.09));if(Math.abs(progress-raw)<.00005)progress=raw;
   const state=handoff.at(progress);phase=progress<HANDOFF_END?'handoff':'scroll';
   paint(state.story);draw(state.frame);
   if(raw===0&&progress===0){phase='auto';angle=handoff.start;handoff=null;video.currentTime=angle/30;root.classList.add('is-autoplay');if(!paused)video.play().catch(()=>{});}
  }
- if((phase==='auto'&&!paused)||Math.abs(progress-raw)>.00005)wake();
+ if(phase!=='auto'&&Math.abs(progress-raw)>.00005)wake();
 }
 function configure(){
  const enable=ready&&!blocked();const waiting=!ready&&!blocked()&&root.dataset.motion!=='unavailable';
  const firstEnable=enable&&!root.classList.contains('enhanced'),previousY=scrollY;
  root.classList.toggle('enhanced',enable);root.classList.toggle('static',!enable&&!waiting);
  root.classList.toggle('is-loading',waiting);
- root.classList.toggle('has-orbit',enable);pause.hidden=!enable;
+ if(!enable)root.classList.remove('has-orbit');pause.hidden=!enable;
  if(!enable){video.pause();root.classList.remove('is-autoplay');cancelAnimationFrame(raf);raf=0;[primary,secondary,intro,colors,benefits,silverLabel,graphiteLabel,...items].forEach(el=>{el.removeAttribute('style');el.removeAttribute('aria-hidden');el.inert=false;});}
  else {
   if(firstEnable){
@@ -53,25 +56,20 @@ function configure(){
    if(anchor)anchor.scrollIntoView({behavior:'instant',block:'start'});else scrollTo({top:previousY,behavior:'instant'});
   }
   measure();phase=raw>0?'scroll':'auto';progress=raw;lastTime=0;handoff=raw>0?new OpeningHandoff(0):null;
-  const state=handoff?handoff.at(progress):{story:0,frame:angle};paint(state.story);draw(state.frame);root.classList.toggle('is-autoplay',phase==='auto');if(phase==='auto'&&!paused)video.play().catch(()=>{});else video.pause();wake();
+  const state=handoff?handoff.at(progress):{story:0,frame:angle};paint(state.story);draw(state.frame,phase!=='auto');root.classList.toggle('is-autoplay',phase==='auto');if(phase==='auto'&&!paused)video.play().catch(()=>{});else video.pause();wake();
  }
 }
 async function prepare(){
  if(ready||loading||blocked()||!context||typeof createImageBitmap!=='function')return;
  loading=true;
  try{
-  // Fetch only requested neighbourhoods. The hero uses the browser video decoder.
-  const requests=new Map();
-  const fetchFrame=i=>{
-   if(!requests.has(i))requests.set(i,fetch(`assets/orbit/${String(i).padStart(3,'0')}.webp`).then(r=>{if(!r.ok)throw Error('Frame unavailable');return r.blob();}));
-   return requests.get(i);
-  };
-  const graphite=secondary.querySelector('img');graphite.src='assets/orbit/graphite.webp';
-  cache=new PhoneFrameCache(Array.from({length:FRAME_COUNT},(_,i)=>i),wake,{limit:20,loop:true,decode:async i=>createImageBitmap(await fetchFrame(i))});
-  await Promise.all([cache.prime(),graphite.decode()]);
-  // Warm the short rear-to-screen transition without delaying interaction.
-  let next=0;
-  Promise.all(Array.from({length:3},async()=>{while(next<=132){const i=next++;await fetchFrame(i);}})).catch(()=>{});
+  const loader=new FrameLoader();
+  cache=new PhoneFrameCache(Array.from({length:FRAME_COUNT},(_,i)=>i),wake,{
+   limit:12,loop:true,cancelStale:true,retryFailures:true,
+   decode:async(i,signal)=>createImageBitmap(await loader.get(i,signal))
+  });
+  // The poster and native video are immediately usable. Neither waits for another colour.
+  cache.prime().then(wake).catch(()=>{if(phase!=='auto')wake();});
   ready=true;configure();
  }catch(error){root.dataset.motion='unavailable';loading=false;configure();console.warn('Phone motion unavailable; static content remains accessible.',error.message);}
 }
@@ -86,5 +84,13 @@ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible){la
 addEventListener('pagehide',()=>{cancelAnimationFrame(raf);raf=0;});
 addEventListener('pageshow',()=>{lastTime=0;wake();});
 video.addEventListener('loadeddata',wake);
+video.addEventListener('playing',wake);
+video.addEventListener('error',()=>{root.classList.remove('is-autoplay');wake();});
 configure();prepare();
+
+// Native lazy loading starts too early while the initial layout is still short.
+const mediaObserver=new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting){const img=entry.target;img.src=img.dataset.src;mediaObserver.unobserve(img);}
+},{rootMargin:'400px'});
+document.querySelectorAll('img[data-src]').forEach(img=>mediaObserver.observe(img));
 

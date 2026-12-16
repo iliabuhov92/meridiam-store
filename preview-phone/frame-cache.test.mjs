@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-const sandbox={};vm.runInNewContext(readFileSync(new URL('./frame-cache.js',import.meta.url),'utf8'),sandbox);
+const sandbox={AbortController,setTimeout,clearTimeout};vm.runInNewContext(readFileSync(new URL('./frame-cache.js',import.meta.url),'utf8'),sandbox);
 const Cache=sandbox.PhoneFrameCache,blobs=Array.from({length:121},(_,i)=>i);
 const flush=async()=>{for(let i=0;i<80;i++)await Promise.resolve();};
 const bitmap=id=>({id,closed:false,close(){this.closed=true;}});
@@ -43,3 +43,9 @@ test('slightly late frames remain usable during fast scroll instead of starving 
  assert.equal(cache.nearest(59).index,50);assert.ok(ready.length>0);assert.equal(cache.nearest(100),null);
  cache.dispose();
 });
+
+test('stale in-flight requests are cancelled when the scroll target jumps',async()=>{
+ const aborted=[];const cache=new Cache(blobs,()=>{},{cancelStale:true,decode:(id,signal)=>new Promise((resolve,reject)=>signal.addEventListener('abort',()=>{aborted.push(id);reject(Error('aborted'));}))});
+ cache.show(10);cache.show(90);await flush();assert.deepEqual(aborted,[10,11]);assert(cache.pending.has(90));cache.dispose();await flush();
+});
+
