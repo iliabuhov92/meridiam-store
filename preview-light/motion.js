@@ -1,3 +1,4 @@
+import {installGestures} from './gestures.mjs?v=gesture2';
 const clamp=v=>Math.max(0,Math.min(1,v));
 const ease=v=>{v=clamp(v);return v*v*(3-2*v);};
 const part=(p,a,b)=>ease((p-a)/(b-a));
@@ -7,7 +8,7 @@ const title=document.querySelector('.lineup-copy'),details=document.querySelecto
 const labels=[...document.querySelectorAll('.lite-phone p')],items=[...details.querySelectorAll('li')];
 const reduced=matchMedia('(prefers-reduced-motion:reduce)'),mobile=matchMedia('(max-width:700px)'),compact=matchMedia('(max-height:500px)');
 const video=document.querySelector('video'),media=document.querySelector('.hero-media'),pause=document.querySelector('.video-pause');
-let pending=0,enabled=false,paused=false,inHero=false,metrics;
+let pending=0,enabled=false,paused=false,inHero=false,metrics,gestures;
 function alpha(el,value){el.style.opacity=value;el.inert=value<.01;el.setAttribute('aria-hidden',String(value<.01));}
 function measure(){const rect=story.getBoundingClientRect();metrics={start:rect.top+scrollY-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header')),travel:Math.max(1,story.offsetHeight-stage.offsetHeight),w:stage.clientWidth,h:stage.clientHeight};}
 function render(){pending=0;if(!enabled)return;
@@ -24,7 +25,7 @@ function render(){pending=0;if(!enabled)return;
 }
 function schedule(){if(enabled&&!pending)pending=requestAnimationFrame(render);}
 function play(){if(inHero&&!paused&&!reduced.matches&&!navigator.connection?.saveData&&!document.hidden){if(!video.src)video.src=video.dataset.src;video.play().catch(()=>{});}else video.pause();}
-function configure(){enabled=!reduced.matches&&!compact.matches;document.documentElement.classList.toggle('motion-lite',enabled);
+function configure(){gestures?.cancel();enabled=!reduced.matches&&!compact.matches;document.documentElement.classList.toggle('motion-lite',enabled);
  if(enabled){measure();render();}else{cancelAnimationFrame(pending);pending=0;[silver,graphite,title,details,...labels,...items].forEach(el=>{el.removeAttribute('style');el.removeAttribute('aria-hidden');el.inert=false;});}play();}
 addEventListener('scroll',schedule,{passive:true});addEventListener('resize',()=>{measure();schedule();},{passive:true});
 reduced.addEventListener('change',configure);compact.addEventListener('change',configure);mobile.addEventListener('change',()=>{measure();schedule();});
@@ -33,6 +34,7 @@ video.addEventListener('playing',()=>{media.classList.add('playing');pause.hidde
 pause.addEventListener('click',()=>{paused=!paused;pause.textContent=paused?'▶ Продолжить':'Ⅱ Пауза';pause.setAttribute('aria-label',paused?'Продолжить вращение':'Приостановить вращение');play();});
 document.addEventListener('visibilitychange',play);addEventListener('pagehide',()=>video.pause());addEventListener('pageshow',()=>{measure();schedule();play();});
 configure();
+gestures=installGestures({story,stage,isEnabled:()=>enabled,measure,getMetrics:()=>metrics,render});
 const lazy=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){entry.target.src=entry.target.dataset.src;lazy.unobserve(entry.target);}},{rootMargin:'400px'});
 document.querySelectorAll('img[data-src]').forEach(img=>lazy.observe(img));
 
