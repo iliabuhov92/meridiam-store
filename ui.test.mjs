@@ -7,8 +7,10 @@ w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogE
 const products=fs.readFileSync(root+'products.js','utf8').replaceAll('export ','');const core=fs.readFileSync(root+'core.js','utf8').replace(/^import.*\n/,'').replaceAll('export ','');const app=fs.readFileSync(root+'app.js','utf8').replace(/^import.*\n/gm,'');
 const motion=fs.readFileSync(root+'hero-motion.js','utf8').replaceAll('export ','');
 const cinema=fs.readFileSync(root+'cinema-markup.js','utf8').replaceAll('export ','')+'\n'+fs.readFileSync(root+'preview-cinema/advance.mjs','utf8').replaceAll('export ','')+'\n'+fs.readFileSync(root+'cinema.js','utf8').replace(/^import.*\n/gm,'').replaceAll('export ','');
+const warmVideo=d.createElement('video');warmVideo.id='cinema-seed';warmVideo.dataset.layout='desktop';warmVideo.src='preview-cinema/assets/desktop-fast.mp4';d.head.append(warmVideo);
 w.eval(cinema+'\n'+motion+'\n'+products+'\n'+core+'\nconst esc=escapeHTML;\n'+app+'\nwindow.testRoute=route;');
 const q=s=>d.querySelector(s),click=s=>{assert(q(s),'Missing '+s);q(s).click();},route=id=>{w.history.replaceState(null,'','#/'+id);w.testRoute();},change=s=>q(s).dispatchEvent(new w.Event('change',{bubbles:true}));let n=0;const ok=(b,msg)=>{assert(b,msg);console.log('PASS '+msg);n++;};
+ok(q('.cinema video')===warmVideo&&!d.getElementById('cinema-seed'),'First scene reuses the preloaded video element');
 ok(d.querySelectorAll('#grid .card').length===3&&!q('#budget')&&!q('[data-action=quiz]'),'Clean home catalogue');
 ok(q('#main').firstElementChild.classList.contains('cinema')&&q('.cinema-offer a').href.includes('t.me/Meridiam_st'),'Visual story and contact precede the catalogue');
 ok(q('.store-intro h1').textContent.includes('хочется')&&q('.project-cta a').href.includes('t.me/Meridiam_st')&&q('.cinema video'),'Store has agency introduction, contact and integrated story');

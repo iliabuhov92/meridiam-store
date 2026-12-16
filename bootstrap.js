@@ -2,6 +2,7 @@
 (() => {
   const showFailure = (fileMode) => {
     const main = document.querySelector('#main');
+    document.getElementById('cinema-seed')?.remove();
     main.replaceChildren();
     const panel = document.createElement('section');
     panel.className = 'startup-help';
@@ -28,7 +29,7 @@
     showFailure(true);
     return;
   }
-  import('./app.js?v=scene18').then(() => {
+  import('./app.js?v=start19').then(() => {
     document.documentElement.dataset.appReady = 'true';
   }).catch(error => {
     console.error('Meridiam Store startup failed:', error);

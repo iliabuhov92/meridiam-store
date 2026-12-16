@@ -1,6 +1,7 @@
 import {advance} from './preview-cinema/advance.mjs';
-export function mountCinema(root){
+export function mountCinema(root,seed=null){
 if(!root)return ()=>{};
+if(seed){root.querySelector('video').replaceWith(seed);seed.removeAttribute('id');seed.removeAttribute('aria-hidden');seed.setAttribute('aria-label','Два цвета, полный оборот телефона и приближение к камерам');}
 const events=new AbortController();
 const listen=(el,type,fn,opts={})=>el.addEventListener(type,fn,{...opts,signal:events.signal});
 const video=root.querySelector('video'),story=root.querySelector('.story'),stage=root.querySelector('.stage'),play=root.querySelector('#play');
