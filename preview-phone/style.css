@@ -8,3 +8,6 @@
 .narrative{overflow-anchor:none}
 @media(max-width:700px){.product{top:66%;height:70%}.silver-label{left:27%}.graphite-label{left:73%}}
 @media(min-width:701px){.product{height:min(94%,90vw)}}
+
+.product video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}.enhanced.is-autoplay .primary video{visibility:visible}.enhanced.is-autoplay .primary canvas{opacity:0}.secondary{z-index:1}.primary{z-index:2}.colors-anchor{top:26%}.benefits-anchor{top:71%}
+
