@@ -1,5 +1,6 @@
-import {FrameLoader} from './asset-loader.mjs?v=loading4';
-import {clamp,mix,composition,OpeningHandoff,HANDOFF_END,FRAME_COUNT} from './timeline.mjs?v=loading4';
+import {ScrollMotion} from './scroll-motion.mjs?v=inertia5';
+import {FrameLoader} from './asset-loader.mjs?v=inertia5';
+import {clamp,mix,composition,OpeningHandoff,HANDOFF_END,FRAME_COUNT} from './timeline.mjs?v=inertia5';
 const root=document.querySelector('.narrative'),stage=root.querySelector('.stage');
 const primary=root.querySelector('.primary'),secondary=root.querySelector('.secondary');
 const canvas=primary.querySelector('canvas'),context=canvas.getContext('2d'),video=primary.querySelector('video');
@@ -11,6 +12,7 @@ const items=[...benefits.querySelectorAll('li')],pause=root.querySelector('.paus
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:700px)'),compact=matchMedia('(max-height:500px) and (max-width:900px)');
 let cache,ready=false,loading=false,paused=false,raf=0,lastTime=0,phase='auto',angle=0,handoff=null;
 let progress=0,lastDraw=-1,visible=true,raw=0;
+const scrollMotion=new ScrollMotion();
 const blocked=()=>reduced.matches||compact.matches||Boolean(navigator.connection?.saveData);
 function opacity(el,value){el.style.opacity=value;el.setAttribute('aria-hidden',String(value<.05));el.inert=value<.05;}
 function measure(){const header=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header'));raw=clamp((header-root.getBoundingClientRect().top)/(root.offsetHeight-stage.offsetHeight));}
@@ -27,7 +29,7 @@ function paint(p){const m=mobile.matches,c=composition(p,m),y=c.y;
   opacity(item,a);item.style.transform=`translateY(${14*(1-a)}px)`;item.classList.toggle('past',i<c.active);});
  opacity(hint,c.intro);pause.hidden=!ready||phase!=='auto'||p>.01||blocked();
  root.querySelector('.progress span').style.transform=`scaleX(${p})`;
- stage.dataset.phase=phase;stage.dataset.progress=p.toFixed(4);
+ stage.dataset.target=raw.toFixed(4);stage.dataset.phase=phase;stage.dataset.progress=p.toFixed(4);
  return c;
 }
 function wake(){if(!raf&&ready&&!blocked()&&!document.hidden&&visible)raf=requestAnimationFrame(tick);}
@@ -36,12 +38,12 @@ function tick(now){raf=0;const dt=Math.min(.05,(now-(lastTime||now))/1000);lastT
  if(phase==='auto'){
   root.classList.toggle('is-autoplay',video.readyState>=2&&!video.error);paint(0);draw(0,false);
  }else{
-  progress=mix(progress,raw,1-Math.exp(-dt/.09));if(Math.abs(progress-raw)<.00005)progress=raw;
+  progress=scrollMotion.step(raw,dt);
   const state=handoff.at(progress);phase=progress<HANDOFF_END?'handoff':'scroll';
   paint(state.story);draw(state.frame);
-  if(raw===0&&progress===0){phase='auto';angle=handoff.start;handoff=null;video.currentTime=angle/30;root.classList.add('is-autoplay');if(!paused)video.play().catch(()=>{});}
+  if(raw===0&&progress===0){phase='auto';scrollMotion.reset(0);angle=handoff.start;handoff=null;video.currentTime=angle/30;root.classList.add('is-autoplay');if(!paused)video.play().catch(()=>{});}
  }
- if(phase!=='auto'&&Math.abs(progress-raw)>.00005)wake();
+ if(phase!=='auto'&&!scrollMotion.settled)wake();
 }
 function configure(){
  const enable=ready&&!blocked();const waiting=!ready&&!blocked()&&root.dataset.motion!=='unavailable';
@@ -55,7 +57,7 @@ function configure(){
    const anchor=['#colors','#benefits'].includes(location.hash)?document.querySelector(location.hash):null;
    if(anchor)anchor.scrollIntoView({behavior:'instant',block:'start'});else scrollTo({top:previousY,behavior:'instant'});
   }
-  measure();phase=raw>0?'scroll':'auto';progress=raw;lastTime=0;handoff=raw>0?new OpeningHandoff(0):null;
+  measure();phase=raw>0?'scroll':'auto';progress=raw;scrollMotion.reset(raw);lastTime=0;handoff=raw>0?new OpeningHandoff(0):null;
   const state=handoff?handoff.at(progress):{story:0,frame:angle};paint(state.story);draw(state.frame,phase!=='auto');root.classList.toggle('is-autoplay',phase==='auto');if(phase==='auto'&&!paused)video.play().catch(()=>{});else video.pause();wake();
  }
 }
