@@ -10,6 +10,7 @@ const cinema=fs.readFileSync(root+'cinema-markup.js','utf8').replaceAll('export 
 w.eval(cinema+'\n'+motion+'\n'+products+'\n'+core+'\nconst esc=escapeHTML;\n'+app+'\nwindow.testRoute=route;');
 const q=s=>d.querySelector(s),click=s=>{assert(q(s),'Missing '+s);q(s).click();},route=id=>{w.history.replaceState(null,'','#/'+id);w.testRoute();},change=s=>q(s).dispatchEvent(new w.Event('change',{bubbles:true}));let n=0;const ok=(b,msg)=>{assert(b,msg);console.log('PASS '+msg);n++;};
 ok(d.querySelectorAll('#grid .card').length===3&&!q('#budget')&&!q('[data-action=quiz]'),'Clean home catalogue');
+ok(q('#main').firstElementChild.classList.contains('cinema')&&q('.cinema-offer a').href.includes('t.me/Meridiam_st'),'Visual story and contact precede the catalogue');
 ok(q('.store-intro h1').textContent.includes('хочется')&&q('.project-cta a').href.includes('t.me/Meridiam_st')&&q('.cinema video'),'Store has agency introduction, contact and integrated story');
 route('product/phone');click('[data-variant="512"]');ok(q('.buybox .price').textContent.includes('79'),'Selected price updates');
 click('[data-action=add]');ok(!q('#dialog').open&&q('#cartCount').textContent==='1'&&q('#toast button'),'Add keeps shopping open');

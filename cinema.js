@@ -21,13 +21,17 @@ function paint(t){
  const label=t<1.6?'01 / ЦВЕТ':t<7.2?'02 / ДЕТАЛИ':'03 / КАМЕРЫ';if(chapter.textContent!==label)chapter.textContent=label;
  bar.style.transform=`scaleX(${t/12})`;stage.dataset.displayedTime=t.toFixed(3);stage.dataset.targetTime=target.toFixed(3);
 }
+const inspect=new URLSearchParams(location.search).has('motion-check');let seekStart=0,seekCount=0,seekTotal=0,seekMax=0;
+if(inspect){listen(video,'seeking',()=>{seekStart=performance.now();});listen(video,'seeked',()=>{const ms=performance.now()-seekStart;seekCount++;seekTotal+=ms;seekMax=Math.max(seekMax,ms);stage.dataset.seekCount=seekCount;stage.dataset.seekMeanMs=(seekTotal/seekCount).toFixed(1);stage.dataset.seekMaxMs=seekMax.toFixed(1);stage.dataset.bufferedEnd=video.buffered.length?video.buffered.end(video.buffered.length-1).toFixed(2):'0';});}
 function stopPreview(){preview=false;video.pause();if(frameCallback){video.cancelVideoFrameCallback?.(frameCallback);frameCallback=0;}play.textContent='Посмотреть историю ↗';position=video.currentTime;}
 let storyStart=0,storyTravel=1;
 function geometry(){storyStart=story.getBoundingClientRect().top+window.scrollY;storyTravel=Math.max(1,story.offsetHeight-stage.offsetHeight);measure();}
 function measure(){if(reduced.matches)return;target=clamp((window.scrollY-storyStart)/storyTravel)*Math.max(0,(video.duration||12)-1/30);wake();}
 function wake(){if(!raf&&!preview&&loaded&&!document.hidden&&!reduced.matches){last=performance.now();raf=requestAnimationFrame(tick);}}
 function tick(now){raf=0;if(preview||!loaded||document.hidden)return;const dt=(now-last)/1000;last=now;
- if(!video.seeking){position=advance(position,target,dt);if(Math.abs(video.currentTime-position)>1/60)video.currentTime=position;}
+ // Advance the clock even while the decoder works; never queue old seeks.
+ position=advance(position,target,dt);
+ if(!video.seeking&&Math.abs(video.currentTime-position)>1/60)video.currentTime=position;
  if(Math.abs(position-target)>1/60||video.seeking)raf=requestAnimationFrame(tick);
 }
 function watchPlayback(){if(!video.requestVideoFrameCallback||!preview)return;frameCallback=video.requestVideoFrameCallback((_,m)=>{frameCallback=0;paint(m.mediaTime);watchPlayback();});}
@@ -63,7 +67,7 @@ listen(document,'visibilitychange',()=>{if(document.hidden){stopPreview();if(raf
 paint(0);video.poster=`preview-cinema/assets/${mobile.matches?'mobile':'desktop'}-poster.webp`;
 geometry();
 const sizeObserver=new ResizeObserver(geometry);sizeObserver.observe(story);sizeObserver.observe(stage);
-// Fetch shortly before the story approaches the viewport, after the shop renders.
-const preload=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){preload.disconnect();load();}},{rootMargin:'1000px'});preload.observe(root);
-return ()=>{events.abort();preload.disconnect();sizeObserver.disconnect();if(raf)cancelAnimationFrame(raf);stopPreview();video.removeAttribute('src');video.load();};
+// The scene is the first content: request media as soon as it is mounted.
+load();
+return ()=>{events.abort();sizeObserver.disconnect();if(raf)cancelAnimationFrame(raf);stopPreview();video.removeAttribute('src');video.load();};
 }

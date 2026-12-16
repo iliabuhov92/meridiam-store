@@ -41,3 +41,6 @@
 .intro-products .intro-phone{mix-blend-mode:normal}
 .intro-book{left:0}
 .intro-book{width:68%}.intro-phone{width:30%}.intro-buds{width:30%}
+/* The agency pitch follows the product film, without another oversized hero. */
+.store-intro{display:block;min-height:0;margin:38px 0 52px;padding:44px}.intro-copy h1{font-size:clamp(32px,3.5vw,48px)}.intro-copy>p{max-width:650px}.intro-copy{max-width:850px}.intro-actions{margin-bottom:18px}
+@media(max-width:650px){.store-intro{padding:28px 22px;margin:28px 0}.intro-copy h1{font-size:31px;letter-spacing:-1px}}
