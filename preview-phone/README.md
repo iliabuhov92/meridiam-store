@@ -4,9 +4,9 @@ Scope of this revision: autoplay hero → two-colour lineup → scroll-controlle
 
 ## Choreography
 
-One original Blender model, constant central pivot, camera and lens. 240 rendered poses make a complete 360° turn. The hero plays at 30 poses/sec (8-second revolution). On first scroll, a monotonic Hermite curve completes the forward turn to the exact rear lineup pose; the lineup transition starts only after docking. No wheel/touch interception, scroll locking or synthetic page scrolling.
+One original Blender model, constant central pivot, camera and lens. 240 rendered poses make a complete 360° turn. The hero plays at 30 poses/sec (8-second revolution). On first scroll, the currently displayed pose is captured. The first 7.5% of the scroll span finishes its forward turn to the rear lineup pose; the remaining span drives the existing composition. There is no timed docking wait. Reverse scrolling retraces the turn and resumes autoplay from the captured pose. No wheel/touch interception, scroll locking or synthetic page scrolling.
 
-The native sticky stage occupies 700svh. The rendered narrative progress follows native scroll with a time-based 120ms response. First 18% introduces the matching graphite pose; 18–34% holds the two colours; 34–48% removes graphite and turns silver to the screen; 48–100% performs another complete turn while four benefits appear. Reverse scrolling retraces the same composition. Mobile puts copy above the product and shows one benefit at a time.
+The native sticky stage occupies 700svh. The rendered narrative progress follows native scroll with a time-based 90ms response. Within the remaining story span, the first 18% introduces the matching graphite pose; 18–34% holds the two colours; 34–48% removes graphite and turns silver to the screen; 48–100% performs another complete turn while four benefits appear. Reverse scrolling retraces the same composition. Mobile puts copy above the product and shows one benefit at a time.
 
 ## Assets
 
@@ -16,9 +16,9 @@ The native sticky stage occupies 700svh. The rendered narrative progress follows
 
 ## Resilience and verification
 
-Reduced motion, Save-Data and failed loading fall back to normal static content without a long sticky spacer. Hidden-tab/offscreen animation stops. Pause control stops autoplay. Only 16 decoded frames are retained, with 2 decodes in flight; compressed source frames are retained for reversible scrubbing. There is no adjacent-frame crossfade that would duplicate edges.
+Reduced motion, Save-Data and failed loading fall back to normal static content without a long sticky spacer. Hidden-tab/offscreen animation stops. Pause control stops autoplay. Only 16 decoded frames are retained, with 2 decodes in flight. Cyclic directional prefetch crosses the loop boundary; frame zero stays decoded for the lineup. A nearby decoded pose can be shown while the exact frame is pending, without blending or double edges. Twelve independent fetch workers replace sequential batch barriers; compressed source frames are retained for reversible scrubbing. There is no adjacent-frame crossfade that would duplicate edges.
 
-Run `node --test preview-phone/timeline.test.mjs preview-phone/frame-cache.test.mjs`. Tests cover docking continuity/monotonicity from arbitrary autoplay phases, full rotation, deterministic mobile/desktop mapping, cache bounds, rapid direction changes and decode failure.
+Run `node --test preview-phone/timeline.test.mjs preview-phone/frame-cache.test.mjs`. Ten tests cover scroll-driven handoff from arbitrary autoplay phases, mid-handoff reversal, full rotation, deterministic mobile/desktop mapping, bounded cache, loop-boundary prefetch, late decoder results, rapid direction changes and decode failure.
 
 Browser review must additionally cover hero rotation, docking, forward/reverse scrolling, readable screen orientation, mobile copy placement, reduced-motion fallback and links. Tests alone do not establish perceived cinematic quality.
 

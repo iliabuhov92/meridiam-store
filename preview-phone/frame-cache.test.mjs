@@ -30,3 +30,16 @@ test('a decoder failure does not spin or prevent later frames loading',async()=>
  await cache.prime();cache.show(1);await flush();cache.show(1);await flush();assert.equal(attempts,1);
  cache.show(5);await flush();assert.equal(cache.show(5).id,5);cache.dispose();
 });
+test('loop prefetch crosses the seam, and the exact lineup frame stays decoded',async()=>{
+ const cache=new Cache(Array.from({length:240},(_,i)=>i),()=>{},{decode:async id=>bitmap(id),loop:true,limit:16});
+ await cache.prime();cache.show(239);await flush();assert.equal(cache.show(0).id,0);assert.ok(cache.cache.has(1));
+ for(let i=20;i<230;i+=10){cache.show(i);await flush();assert.ok(cache.cache.size<=16);assert.ok(cache.cache.has(0));}
+ cache.dispose();
+});
+test('slightly late frames remain usable during fast scroll instead of starving the canvas',async()=>{
+ const pending=new Map(),ready=[];
+ const cache=new Cache(Array.from({length:240},(_,i)=>i),()=>ready.push(true),{decode:id=>new Promise(resolve=>pending.set(id,()=>resolve(bitmap(id)))),loop:true});
+ cache.show(50);cache.show(59);pending.get(50)();await flush();
+ assert.equal(cache.nearest(59).index,50);assert.ok(ready.length>0);assert.equal(cache.nearest(100),null);
+ cache.dispose();
+});

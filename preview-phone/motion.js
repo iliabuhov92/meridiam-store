@@ -1,4 +1,4 @@
-import {clamp,ease,mix,composition,DockingTurn,FRAME_COUNT} from './timeline.mjs';
+import {clamp,mix,composition,OpeningHandoff,HANDOFF_END,FRAME_COUNT} from './timeline.mjs?v=handoff2';
 const root=document.querySelector('.narrative'),stage=root.querySelector('.stage');
 const primary=root.querySelector('.primary'),secondary=root.querySelector('.secondary');
 const canvas=primary.querySelector('canvas'),context=canvas.getContext('2d');
@@ -6,13 +6,14 @@ const intro=root.querySelector('.intro'),colors=root.querySelector('.colors-copy
 const silverLabel=root.querySelector('.silver-label'),graphiteLabel=root.querySelector('.graphite-label');
 const items=[...benefits.querySelectorAll('li')],pause=root.querySelector('.pause'),hint=root.querySelector('.hint');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:700px)'),compact=matchMedia('(max-height:500px) and (max-width:900px)');
-let cache,ready=false,loading=false,paused=false,raf=0,lastTime=0,phase='auto',angle=0,dock=null,dockTime=0;
+let cache,ready=false,loading=false,paused=false,raf=0,lastTime=0,phase='auto',angle=0,handoff=null;
 let progress=0,lastDraw=-1,visible=true,raw=0;
 const blocked=()=>reduced.matches||compact.matches||Boolean(navigator.connection?.saveData);
 function opacity(el,value){el.style.opacity=value;el.setAttribute('aria-hidden',String(value<.05));el.inert=value<.05;}
 function measure(){const header=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header'));raw=clamp((header-root.getBoundingClientRect().top)/(root.offsetHeight-stage.offsetHeight));}
-function draw(frame){const i=((Math.round(frame)%FRAME_COUNT)+FRAME_COUNT)%FRAME_COUNT;const bitmap=cache.show(i);
- if(bitmap&&i!==lastDraw){context.clearRect(0,0,768,1024);context.drawImage(bitmap,0,0,768,1024);lastDraw=i;canvas.dataset.frame=i;}}
+function draw(frame){const target=((Math.round(frame)%FRAME_COUNT)+FRAME_COUNT)%FRAME_COUNT;
+ const exact=cache.show(target),sample=exact?{bitmap:exact,index:target}:cache.nearest(target,12);
+ if(sample&&sample.index!==lastDraw){context.clearRect(0,0,768,1024);context.drawImage(sample.bitmap,0,0,768,1024);lastDraw=sample.index;canvas.dataset.frame=sample.index;}}
 function paint(p){const m=mobile.matches,c=composition(p,m);const y=m?mix(66,58,c.lineup):mix(48,55,c.lineup);
  primary.style.left=`${100*c.x}%`;primary.style.top=`${y}%`;primary.style.transform=`translate(-50%,-50%) scale(${c.size})`;
  secondary.style.left=`${100*c.graphiteX}%`;secondary.style.top=`${y}%`;secondary.style.transform=`translate(-50%,-50%) scale(${c.size})`;
@@ -27,19 +28,17 @@ function paint(p){const m=mobile.matches,c=composition(p,m);const y=m?mix(66,58,
 }
 function wake(){if(!raf&&ready&&!blocked()&&!document.hidden&&visible)raf=requestAnimationFrame(tick);}
 function tick(now){raf=0;const dt=Math.min(.05,(now-(lastTime||now))/1000);lastTime=now;measure();
- if(phase==='auto'&&raw>.001){dock=new DockingTurn(angle,paused?0:30);dockTime=0;phase='docking';}
- if(phase==='docking'){
-  dockTime+=dt;angle=dock.at(dockTime);paint(0);draw(angle);
-  if(dockTime>=dock.duration){angle=0;phase='scroll';}
- }else if(phase==='auto'){
+ if(phase==='auto'&&raw>0){handoff=new OpeningHandoff(lastDraw<0?angle:lastDraw);phase='handoff';}
+ if(phase==='auto'){
   if(!paused)angle=(angle+30*dt)%FRAME_COUNT;
   paint(0);draw(angle);
  }else{
-  progress=mix(progress,raw,1-Math.exp(-dt/.12));if(Math.abs(progress-raw)<.00005)progress=raw;
-  const c=paint(progress);draw(c.frame);
-  if(raw===0&&progress===0){phase='auto';angle=0;}
+  progress=mix(progress,raw,1-Math.exp(-dt/.09));if(Math.abs(progress-raw)<.00005)progress=raw;
+  const state=handoff.at(progress);phase=progress<HANDOFF_END?'handoff':'scroll';
+  paint(state.story);draw(state.frame);
+  if(raw===0&&progress===0){phase='auto';angle=handoff.start;handoff=null;}
  }
- if((phase==='auto'&&!paused)||phase==='docking'||Math.abs(progress-raw)>.00005)wake();
+ if((phase==='auto'&&!paused)||Math.abs(progress-raw)>.00005)wake();
 }
 function configure(){
  const enable=ready&&!blocked();const waiting=!ready&&!blocked()&&root.dataset.motion!=='unavailable';
@@ -53,20 +52,23 @@ function configure(){
    const anchor=['#colors','#benefits'].includes(location.hash)?document.querySelector(location.hash):null;
    if(anchor)anchor.scrollIntoView({behavior:'instant',block:'start'});else scrollTo({top:previousY,behavior:'instant'});
   }
-  measure();phase=raw>.001?'scroll':'auto';progress=raw;lastTime=0;paint(progress);draw(composition(progress,mobile.matches).frame);wake();
+  measure();phase=raw>0?'scroll':'auto';progress=raw;lastTime=0;handoff=raw>0?new OpeningHandoff(0):null;
+  const state=handoff?handoff.at(progress):{story:0,frame:angle};paint(state.story);draw(state.frame);wake();
  }
 }
 async function prepare(){
  if(ready||loading||blocked()||!context||typeof createImageBitmap!=='function')return;
  loading=true;
  try{
-  const blobs=[];
-  for(let base=0;base<FRAME_COUNT;base+=8){blobs.push(...await Promise.all(Array.from({length:Math.min(8,FRAME_COUNT-base)},async(_,j)=>{
-   const r=await fetch(`assets/orbit/${String(base+j).padStart(3,'0')}.webp`);if(!r.ok)throw Error('Frame unavailable');return r.blob();
-  })));}
-  const graphite=new Image();graphite.src='assets/orbit/graphite.webp';await graphite.decode();
+  const blobs=new Array(FRAME_COUNT);let next=0;
+  const graphite=new Image();graphite.src='assets/orbit/graphite.webp';const graphiteReady=graphite.decode();
+  await Promise.all([graphiteReady,...Array.from({length:12},async()=>{
+   while(next<FRAME_COUNT){const i=next++;
+    const r=await fetch(`assets/orbit/${String(i).padStart(3,'0')}.webp`);if(!r.ok)throw Error('Frame unavailable');blobs[i]=await r.blob();
+   }
+  })]);
   secondary.querySelector('img').src=graphite.src;
-  cache=new PhoneFrameCache(blobs,wake,{limit:16});await cache.prime();ready=true;configure();
+  cache=new PhoneFrameCache(blobs,wake,{limit:16,loop:true});await cache.prime();ready=true;configure();
  }catch(error){root.dataset.motion='unavailable';loading=false;configure();console.warn('Phone motion unavailable; static content remains accessible.',error.message);}
 }
 pause.addEventListener('click',()=>{paused=!paused;pause.textContent=paused?'▶ Продолжить':'Ⅱ Пауза';pause.setAttribute('aria-label',paused?'Продолжить вращение':'Приостановить вращение');wake();});

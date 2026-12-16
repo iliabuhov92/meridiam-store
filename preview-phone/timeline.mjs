@@ -15,15 +15,15 @@ export function composition(progress,mobile=false){
   active:Math.min(3,Math.floor(turn/.23))
  };
 }
-// A monotonic Hermite curve preserves incoming angular velocity and settles at rest.
-export class DockingTurn {
- constructor(frame,speed=30){
-  this.start=frame;this.end=(Math.floor(frame/FRAME_COUNT)+1)*FRAME_COUNT;
-  this.distance=this.end-frame;this.duration=clamp(this.distance/55+.35,.6,4.7);
-  this.tangent=Math.min(speed*this.duration,3*this.distance);
+export const HANDOFF_END=.075;
+// Scroll owns the handoff. No phase-dependent timer can hold the page still.
+export class OpeningHandoff {
+ constructor(frame){
+  this.start=((frame%FRAME_COUNT)+FRAME_COUNT)%FRAME_COUNT;
+  this.end=this.start===0?0:FRAME_COUNT;
  }
- at(seconds){
-  const t=clamp(seconds/this.duration),t2=t*t,t3=t2*t;
-  return (2*t3-3*t2+1)*this.start+(t3-2*t2+t)*this.tangent+(-2*t3+3*t2)*this.end;
+ at(progress){
+  const p=clamp(progress),story=clamp((p-HANDOFF_END)/(1-HANDOFF_END));
+  return {story,frame:p<HANDOFF_END?mix(this.start,this.end,ease(p/HANDOFF_END)):this.end+composition(story).frame};
  }
 }
