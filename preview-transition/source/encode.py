@@ -13,12 +13,13 @@ def smooth(a,b):
 with tempfile.TemporaryDirectory(prefix='meridiam-transition-') as temp:
  seq=Path(temp)
  for n in range(240):
-  frame=max(0,min(108,n-108))
+  u=max(0,min(1,(n/30-.8)/4.8))
+  frame=round(108*(u*u*(3-2*u)))
   (seq/f'{n:03}.png').symlink_to(orbit.resolve()/f'{frame:03}.png')
  for name,w,h,ph,sx,ex,gx,cy in [('desktop',1280,800,740,.35,.72,.65,.55),('mobile',720,1000,780,.27,.50,.73,.62)]:
   pw=round(ph*.75)//2*2
-  move=smooth(2.2,3.6);leave=smooth(1.2,2.2)
-  # Rear pose settles first, graphite leaves, silver moves, then rotates in place.
+  move=smooth(.8,2.6);leave=smooth(.8,1.9)
+  # Both devices move together; silver rotates throughout the handoff.
   px=f'{w}*({sx}+({ex}-{sx})*{move})-{pw}/2'
   gpx=f'{w}*({gx}+1.2*{leave})-{pw}/2'
   py=f'{h}*{cy}-{ph}/2'
@@ -35,4 +36,3 @@ with tempfile.TemporaryDirectory(prefix='meridiam-transition-') as temp:
   run(['-framerate','30','-i',str(seq/'%03d.png'),'-loop','1','-framerate','30','-i',str(orbit/'graphite.png'),'-f','lavfi','-i',f'color=c=0xeff0f2:s={w}x{h}:r=30,format=rgba','-filter_complex',filters,'-map','[v]','-frames:v','240','-c:v','libx264','-preset','slow','-crf','20','-g','1','-bf','0','-movflags','+faststart','-colorspace','bt709','-color_primaries','bt709','-color_trc','iec61966-2-1','-an',str(base/'assets'/f'{name}.mp4')])
   run(['-i',str(base/'assets'/f'{name}.mp4'),'-frames:v','1','-c:v','libwebp','-quality','92',str(base/'assets'/f'{name}-poster.webp')])
   print(name,(base/'assets'/f'{name}.mp4').stat().st_size,flush=True)
-
