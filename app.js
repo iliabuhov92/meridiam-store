@@ -1,5 +1,5 @@
-import {cinemaMarkup} from './cinema-markup.js?v=start19';
-import {mountCinema} from './cinema.js?v=start19';
+import {cinemaMarkup} from './cinema-markup.js?v=start20';
+import {mountCinema} from './cinema.js?v=start20';
 let disposeCinema=()=>{};
 import {PRODUCTS,colorsFor} from './products.js?v=20261214-v13';
 import {findProduct,money,escapeHTML as esc,keyOf,resolve,cleanCart,total,addItem,toggleComparison,filterProducts,loadState} from './core.js?v=20261214-v13';
