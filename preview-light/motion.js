@@ -1,4 +1,4 @@
-import {installGestures} from './gestures.mjs?v=gesture2';
+import {installGestures} from './gestures.mjs?v=gesture3';
 const clamp=v=>Math.max(0,Math.min(1,v));
 const ease=v=>{v=clamp(v);return v*v*(3-2*v);};
 const part=(p,a,b)=>ease((p-a)/(b-a));

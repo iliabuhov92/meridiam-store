@@ -1,16 +1,24 @@
 // Wheel events have no OS gesture ID. A quiet interval separates gesture bursts.
 export const STOPS=[.10,.715,.790,.865,.940];
 export class GestureGate {
- constructor(){this.last=-Infinity;this.used=false;this.distance=0;}
+ constructor(){this.reset();}
+ reset(){this.last=-Infinity;this.started=-Infinity;this.used=false;this.distance=0;this.previous=0;this.direction=0;}
  feed(now,delta,busy=false){
-  const fresh=now-this.last>240;this.last=now;
+  const magnitude=Math.abs(delta),direction=Math.sign(delta),gap=now-this.last;
+  // A new physical swipe can begin while the previous momentum tail is still firing.
+  // Recognize a renewed impulse or reversal, rather than requiring complete silence.
+  const renewed=this.used&&!busy&&now-this.started>280&&magnitude>=16&&
+   (direction!==this.direction||magnitude>=Math.max(24,this.previous*2.5));
+  const fresh=gap>140||renewed;
+  this.last=now;this.previous=magnitude;
   if(fresh){this.used=false;this.distance=0;}
-  if(busy){this.used=true;return {start:false,fresh};}
+  if(busy){this.used=true;this.direction=direction;return {start:false,fresh};}
   if(this.used)return {start:false,fresh};
-  if(Math.sign(delta)!==Math.sign(this.distance))this.distance=0;
+  if(direction!==Math.sign(this.distance))this.distance=0;
   this.distance+=delta;
   if(Math.abs(this.distance)<10)return {start:false,fresh};
-  this.used=true;return {start:true,fresh,direction:Math.sign(this.distance)};
+  this.used=true;this.started=now;this.direction=direction;
+  return {start:true,fresh,direction};
  }
 }
 export function nextStop(progress,direction){
@@ -18,9 +26,9 @@ export function nextStop(progress,direction){
 }
 export function installGestures({story,stage,isEnabled,measure,getMetrics,render}){
  const gate=new GestureGate();let animation=0,pass=false;
- function cancel(){cancelAnimationFrame(animation);animation=0;stage.dataset.transition='idle';}
+ function cancel(){cancelAnimationFrame(animation);animation=0;gate.reset();pass=false;stage.dataset.transition='idle';}
  function moveTo(target){
-  const from=scrollY,start=performance.now(),duration=900;
+  const from=scrollY,start=performance.now(),duration=560;
   stage.dataset.transition='running';
   const tick=now=>{const t=Math.min(1,(now-start)/duration),e=t*t*t*(t*(t*6-15)+10);
    scrollTo({top:from+(target-from)*e,behavior:'instant'});render();
@@ -36,10 +44,11 @@ export function installGestures({story,stage,isEnabled,measure,getMetrics,render
   const enteringUp=scrollY>end&&delta<0&&scrollY+delta<=end;
   const inside=scrollY>=start-1&&scrollY<=end+1;
   if(!animation&&!inside&&!enteringDown&&!enteringUp)return;
+  const p=(scrollY-start)/travel;
+  if(!animation&&((p<=STOPS[0]+.006&&delta<0)||(p>=STOPS.at(-1)-.006&&delta>0))){pass=true;gate.reset();return;}
   const result=gate.feed(performance.now(),delta,Boolean(animation));
   if(result.fresh)pass=false;
   if(!result.start){if(!pass)event.preventDefault();return;}
-  const p=(scrollY-start)/travel;
   const stop=enteringDown?STOPS[0]:enteringUp?STOPS.at(-1):nextStop(p,result.direction);
   if(stop===undefined){pass=true;return;}
   event.preventDefault();pass=false;moveTo(start+stop*travel);
