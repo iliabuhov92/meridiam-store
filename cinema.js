@@ -1,0 +1,69 @@
+import {advance} from './preview-cinema/advance.mjs';
+export function mountCinema(root){
+if(!root)return ()=>{};
+const events=new AbortController();
+const listen=(el,type,fn,opts={})=>el.addEventListener(type,fn,{...opts,signal:events.signal});
+const video=root.querySelector('video'),story=root.querySelector('.story'),stage=root.querySelector('.stage'),play=root.querySelector('#play');
+const lineup=root.querySelector('.lineup'),labels=root.querySelector('.labels'),benefits=root.querySelector('.benefits'),camera=root.querySelector('.camera'),bar=root.querySelector('.progress span'),chapter=root.querySelector('#chapter');
+const status=root.querySelector('#load-status');
+const bridge=root.querySelector('.bridge');
+const parts=[...root.querySelectorAll('[data-benefit]')],reduced=matchMedia('(prefers-reduced-motion:reduce)'),mobile=matchMedia('(max-width:700px)');
+const clamp=v=>Math.max(0,Math.min(1,v));const ease=v=>{v=clamp(v);return v*v*(3-2*v);};
+let target=0,position=0,preview=false,raf=0,last=0,frameCallback=0,loaded=false;
+function alpha(el,a,offset=0){el.style.opacity=a;el.style.transform=`translateY(${offset}px)`;const hidden=a<.02;if(el.inert!==hidden)el.inert=hidden;if(el.getAttribute('aria-hidden')!==String(hidden))el.setAttribute('aria-hidden',String(hidden));}
+function windowAt(t,a,b,c,d){return ease((t-a)/(b-a))*(1-ease((t-c)/(d-c)));}
+function paint(t){
+ alpha(lineup,1-ease((t-.7)/.55));alpha(labels,1-ease((t-.7)/.4));
+ const intro=windowAt(t,1.6,2.4,6.35,6.95);alpha(benefits,intro,(1-intro)*12);
+ [[2.25,2.8,3.35,3.65],[3.65,4.05,4.65,4.95],[4.95,5.35,6.35,6.8]].forEach((w,i)=>{const a=windowAt(t,...w);alpha(parts[i],a,(1-a)*8);});
+ alpha(bridge,windowAt(t,6.7,7.15,9.05,9.45));
+ const detail=ease((t-(mobile.matches?8:9.05))/.65);alpha(camera,detail,(1-detail)*12);
+ const label=t<1.6?'01 / ЦВЕТ':t<7.2?'02 / ДЕТАЛИ':'03 / КАМЕРЫ';if(chapter.textContent!==label)chapter.textContent=label;
+ bar.style.transform=`scaleX(${t/12})`;stage.dataset.displayedTime=t.toFixed(3);stage.dataset.targetTime=target.toFixed(3);
+}
+function stopPreview(){preview=false;video.pause();if(frameCallback){video.cancelVideoFrameCallback?.(frameCallback);frameCallback=0;}play.textContent='Посмотреть историю ↗';position=video.currentTime;}
+let storyStart=0,storyTravel=1;
+function geometry(){storyStart=story.getBoundingClientRect().top+window.scrollY;storyTravel=Math.max(1,story.offsetHeight-stage.offsetHeight);measure();}
+function measure(){if(reduced.matches)return;target=clamp((window.scrollY-storyStart)/storyTravel)*Math.max(0,(video.duration||12)-1/30);wake();}
+function wake(){if(!raf&&!preview&&loaded&&!document.hidden&&!reduced.matches){last=performance.now();raf=requestAnimationFrame(tick);}}
+function tick(now){raf=0;if(preview||!loaded||document.hidden)return;const dt=(now-last)/1000;last=now;
+ if(!video.seeking){position=advance(position,target,dt);if(Math.abs(video.currentTime-position)>1/60)video.currentTime=position;}
+ if(Math.abs(position-target)>1/60||video.seeking)raf=requestAnimationFrame(tick);
+}
+function watchPlayback(){if(!video.requestVideoFrameCallback||!preview)return;frameCallback=video.requestVideoFrameCallback((_,m)=>{frameCallback=0;paint(m.mediaTime);watchPlayback();});}
+function showReady(){play.disabled=false;if(!preview&&play.textContent!=='Посмотреть историю ↗')play.textContent='Посмотреть историю ↗';if(status.textContent!=='Листай, чтобы рассмотреть ↓')status.textContent='Листай, чтобы рассмотреть ↓';}
+function load(){
+ video.preload="auto";
+ stopPreview();if(raf)cancelAnimationFrame(raf);raf=0;loaded=false;position=0;paint(0);
+ const layout=mobile.matches?'mobile':'desktop';
+ play.disabled=true;play.textContent='Готовим анимацию…';status.textContent='Готовим анимацию…';
+ root.classList.toggle('is-static',reduced.matches);
+ // The parser already requested the first source. Never restart that download.
+ if(video.dataset.layout!==layout){
+  video.dataset.layout=layout;video.poster=`preview-cinema/assets/${layout}-poster.webp`;video.src=`preview-cinema/assets/${layout}-fast.mp4`;
+ }
+ if(video.readyState>=2)mediaReady();
+}
+function mediaReady(){
+ if(video.readyState<2||loaded)return;
+ loaded=true;
+ if(!stage.dataset.readyMs)stage.dataset.readyMs=performance.now().toFixed(1);
+ showReady();geometry();
+}
+listen(video,'loadeddata',mediaReady);listen(video,'canplay',mediaReady);
+listen(video,'waiting',()=>{if(loaded)status.textContent='Подгружаем кадр…';});
+listen(video,'seeked',()=>{if(!preview)paint(video.currentTime);if(loaded)showReady();});
+listen(video,'timeupdate',()=>{if(preview&&!video.requestVideoFrameCallback)paint(video.currentTime);});
+listen(video,'ended',()=>{paint(video.currentTime);stopPreview();});
+listen(video,'error',()=>{stopPreview();loaded=false;root.classList.add('is-static');play.disabled=true;play.textContent='Видео недоступно';status.textContent='Не удалось загрузить анимацию. Обнови страницу.';});
+listen(play,'click',()=>{if(preview){stopPreview();return;}preview=true;if(raf)cancelAnimationFrame(raf);raf=0;video.currentTime=0;watchPlayback();video.play().then(()=>{play.textContent='Ⅱ Пауза';}).catch(()=>stopPreview());});
+listen(window,'scroll',()=>{if(preview)stopPreview();measure();},{passive:true});listen(window,'resize',geometry,{passive:true});
+listen(mobile,'change',load);listen(reduced,'change',load);
+listen(document,'visibilitychange',()=>{if(document.hidden){stopPreview();if(raf)cancelAnimationFrame(raf);raf=0;}else measure();});
+paint(0);video.poster=`preview-cinema/assets/${mobile.matches?'mobile':'desktop'}-poster.webp`;
+geometry();
+const sizeObserver=new ResizeObserver(geometry);sizeObserver.observe(story);sizeObserver.observe(stage);
+// Fetch shortly before the story approaches the viewport, after the shop renders.
+const preload=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){preload.disconnect();load();}},{rootMargin:'1000px'});preload.observe(root);
+return ()=>{events.abort();preload.disconnect();sizeObserver.disconnect();if(raf)cancelAnimationFrame(raf);stopPreview();video.removeAttribute('src');video.load();};
+}
