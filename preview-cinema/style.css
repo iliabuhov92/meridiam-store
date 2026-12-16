@@ -3,3 +3,5 @@
 @media(prefers-reduced-motion:reduce){.story{height:auto}.stage{position:relative;top:0}.foot{display:none}}
 
 .bridge{top:2%;width:100%;text-align:center;font-size:clamp(26px,3cqw,38px);font-weight:550;letter-spacing:-.035em;opacity:0}@media(max-width:700px){.bridge{display:none}}
+
+#play:disabled{cursor:default;color:var(--muted)}

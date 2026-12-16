@@ -1,6 +1,7 @@
 import {advance} from './advance.mjs';
 const video=document.querySelector('video'),story=document.querySelector('.story'),stage=document.querySelector('.stage'),play=document.querySelector('#play');
 const lineup=document.querySelector('.lineup'),labels=document.querySelector('.labels'),benefits=document.querySelector('.benefits'),camera=document.querySelector('.camera'),bar=document.querySelector('.progress span'),chapter=document.querySelector('#chapter');
+const status=document.querySelector('#load-status');
 const bridge=document.querySelector('.bridge');
 const parts=[...document.querySelectorAll('[data-benefit]')],reduced=matchMedia('(prefers-reduced-motion:reduce)'),mobile=matchMedia('(max-width:700px)');
 const clamp=v=>Math.max(0,Math.min(1,v));const ease=v=>{v=clamp(v);return v*v*(3-2*v);};
@@ -24,13 +25,30 @@ function tick(now){raf=0;if(preview||!loaded||document.hidden)return;const dt=(n
  if(Math.abs(position-target)>1/60||video.seeking)raf=requestAnimationFrame(tick);
 }
 function watchPlayback(){if(!video.requestVideoFrameCallback||!preview)return;frameCallback=video.requestVideoFrameCallback((_,m)=>{frameCallback=0;paint(m.mediaTime);watchPlayback();});}
-function load(){stopPreview();if(raf)cancelAnimationFrame(raf);raf=0;loaded=false;position=0;paint(0);const layout=mobile.matches?'mobile':'desktop';video.poster=`assets/${layout}-poster.webp`;video.src=`assets/${layout}.mp4`;document.documentElement.classList.toggle('static',reduced.matches);}
-function mediaReady(){loaded=true;measure();}
+function showReady(){play.disabled=false;if(!preview&&play.textContent!=='Посмотреть историю ↗')play.textContent='Посмотреть историю ↗';if(status.textContent!=='Листай, чтобы рассмотреть ↓')status.textContent='Листай, чтобы рассмотреть ↓';}
+function load(){
+ stopPreview();if(raf)cancelAnimationFrame(raf);raf=0;loaded=false;position=0;paint(0);
+ const layout=mobile.matches?'mobile':'desktop';
+ play.disabled=true;play.textContent='Готовим анимацию…';status.textContent='Готовим анимацию…';
+ document.documentElement.classList.toggle('static',reduced.matches);
+ // The parser already requested the first source. Never restart that download.
+ if(video.dataset.layout!==layout){
+  video.dataset.layout=layout;video.poster=`assets/${layout}-poster.webp`;video.src=`assets/${layout}-fast.mp4`;
+ }
+ if(video.readyState>=2)mediaReady();
+}
+function mediaReady(){
+ if(video.readyState<2)return;
+ loaded=true;
+ if(!stage.dataset.readyMs)stage.dataset.readyMs=performance.now().toFixed(1);
+ showReady();measure();
+}
 video.addEventListener('loadeddata',mediaReady);video.addEventListener('canplay',mediaReady);
-video.addEventListener('seeked',()=>{if(!preview)paint(video.currentTime);});
+video.addEventListener('waiting',()=>{if(loaded)status.textContent='Подгружаем кадр…';});
+video.addEventListener('seeked',()=>{if(!preview)paint(video.currentTime);if(loaded)showReady();});
 video.addEventListener('timeupdate',()=>{if(preview&&!video.requestVideoFrameCallback)paint(video.currentTime);});
 video.addEventListener('ended',()=>{paint(video.currentTime);stopPreview();});
-video.addEventListener('error',()=>{stopPreview();loaded=false;document.documentElement.classList.add('static');play.disabled=true;play.textContent='Видео недоступно';});
+video.addEventListener('error',()=>{stopPreview();loaded=false;document.documentElement.classList.add('static');play.disabled=true;play.textContent='Видео недоступно';status.textContent='Не удалось загрузить анимацию. Обнови страницу.';});
 play.addEventListener('click',()=>{if(preview){stopPreview();return;}preview=true;if(raf)cancelAnimationFrame(raf);raf=0;video.currentTime=0;watchPlayback();video.play().then(()=>{play.textContent='Ⅱ Пауза';}).catch(()=>stopPreview());});
 addEventListener('scroll',()=>{if(preview)stopPreview();measure();},{passive:true});addEventListener('resize',measure,{passive:true});
 mobile.addEventListener('change',load);reduced.addEventListener('change',load);
