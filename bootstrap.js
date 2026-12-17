@@ -29,7 +29,7 @@
     showFailure(true);
     return;
   }
-  import('./app.js?v=full1').then(() => {
+  import('./app.js?v=full2').then(() => {
     document.documentElement.dataset.appReady = 'true';
   }).catch(error => {
     console.error('Meridiam Store startup failed:', error);
