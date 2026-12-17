@@ -1,0 +1,11 @@
+import {Window} from 'happy-dom';import fs from 'node:fs';import {fileURLToPath} from 'node:url';import assert from 'node:assert/strict';
+const base=fileURLToPath(new URL('.',import.meta.url));
+const w=new Window({url:'http://localhost/'});w.HTMLMediaElement.prototype.play=function(){this.calls=(this.calls||0)+1;return Promise.resolve()};w.HTMLMediaElement.prototype.pause=function(){};
+w.eval(fs.readFileSync(base+'cinema-markup.js','utf8').replace('export ','')+';document.body.innerHTML=cinemaMarkup;');
+w.eval(fs.readFileSync(base+'cinema-scenes.mjs','utf8').replaceAll('export ','')+'\n'+fs.readFileSync(base+'cinema.js','utf8').replace(/^import.*\n/gm,'').replace('export ','')+';window.cleanup=mountCinema(document.querySelector(".cinema"));');
+const d=w.document,orbit=d.querySelector('.continuous-orbit'),v=d.querySelector('video');
+assert(orbit.loop&&orbit.muted&&orbit.playsInline);assert(orbit.calls>0);assert(d.querySelector('.cinema').classList.contains('orbit-active'));
+Object.defineProperty(v,'readyState',{get:()=>2});v.dispatchEvent(new w.Event('loadeddata'));
+d.body.dispatchEvent(new w.WheelEvent('wheel',{deltaY:60,bubbles:true,cancelable:true}));
+assert.equal(d.querySelector('.stage').dataset.scene,'1');assert(d.querySelector('.cinema').classList.contains('orbit-active'));assert(orbit.calls>=2);
+w.cleanup();assert(!d.querySelector('.continuous-orbit'));await w.happyDOM.close();console.log('PASS autoplay attempt, inline muted loop, independent gesture scene, cleanup');
