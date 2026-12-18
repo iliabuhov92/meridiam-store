@@ -1,5 +1,5 @@
 import {cinemaMarkup} from './page-story-markup.js?v=full2';
-import {mountCinema} from './story-review.js?v=native1';
+import {mountCinema} from './story-review.js?v=text2';
 let disposeCinema=()=>{};
 import {PRODUCTS,colorsFor} from './products.js?v=20261214-v13';
 import {findProduct,money,escapeHTML as esc,keyOf,resolve,cleanCart,total,addItem,toggleComparison,filterProducts,loadState} from './core.js?v=20261214-v13';

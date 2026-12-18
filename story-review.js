@@ -16,11 +16,24 @@ const motion=createMotion(),media=matchMedia('(prefers-reduced-motion:reduce)');
 let sceneIndex=0;
 let paused=media.matches,ready=false,raf=0,last=0,textTimer=0,renderer;
 const copy=[['Форма в движении.','Сдержанный металл. Плавные линии. Характер с любого ракурса.'],['Пространство для идей.','Меридиам — на твоём экране. Остановись, чтобы рассмотреть.'],['Ближе к камерам.','Две линзы. Стекло, свет и точность каждой грани.'],['Два оттенка характера.','Серебристый и графит. Выбери свой.'],['Пространство для больших идей.','Meridiam Book — для работы, учёбы и творчества.'],['Твой ритм. Твоё пространство.','Meridiam Buds — музыка и разговоры рядом с тобой.']];
+const textRail=document.createElement('div');textRail.className='story-text-rail';
+const textPanels=copy.map((words,i)=>{const panel=article.cloneNode(true);panel.removeAttribute('id');panel.classList.remove('changing');panel.querySelector('h2').textContent=words[0];panel.querySelector('p').textContent=words[1];const count=panel.querySelector('#count');count.removeAttribute('id');count.textContent=`0${i+1} / 06 · ${i<4?'PHONE':i===4?'BOOK':'BUDS'}`;const link=panel.querySelector('.story-buy'),id=i<4?'phone':i===4?'book':'buds';link.href='#/product/'+id;link.textContent='Выбрать '+(i<4?'Phone':i===4?'Book':'Buds')+' ↗';textRail.append(panel);return panel;});
+article.replaceWith(textRail);
+function updateText(progress){
+ const position=Math.max(0,Math.min(5,progress*6-.5));
+ const gap=Math.max(...textPanels.map(panel=>panel.offsetHeight+64));
+ textPanels.forEach((panel,i)=>{const delta=i-position,active=i===sceneIndex;
+ panel.style.transform=media.matches?'none':`translate3d(0,calc(-50% + ${delta*gap}px),0)`;
+ panel.style.opacity=String(media.matches?(active?1:0):Math.max(0,1-Math.abs(delta)*.65));
+ panel.style.visibility=(media.matches?!active:Math.abs(delta)>1.4)?'hidden':'visible';
+ panel.inert=!active;panel.setAttribute('aria-hidden',String(!active));
+ });
+}
 function exitStory(){departed=true;document.querySelector('#catalog')?.scrollIntoView({behavior:media.matches?'instant':'smooth'});}
 function select(index){
  if(index>5){exitStory();return;}const next=Math.max(0,index);if(next===sceneIndex)return;sceneIndex=next;
  motion.select(Math.min(2,next));if(poster){poster.src=next===1?'preview-phone/assets/glass.webp':next===2?'preview-phone/assets/cameras.webp':'preview-phone/assets/orbit/000.webp';}root.dataset.scene=String(next);root.querySelectorAll('.story-colors,.story-book,.story-buds').forEach((el,i)=>el.setAttribute('aria-hidden',String(next!==i+3)));
- clearTimeout(textTimer);article.classList.add('changing');textTimer=setTimeout(()=>{if(dead)return;article.querySelector('h2').textContent=copy[next][0];article.querySelector('p').textContent=copy[next][1];root.querySelector('#count').textContent=`0${next+1} / 06 · ${next<4?'PHONE':next===4?'BOOK':'BUDS'}`;const id=next<4?'phone':next===4?'book':'buds';root.querySelector('.story-buy').href='#/product/'+id;root.querySelector('.story-buy').textContent='Выбрать '+(next<4?'Phone':next===4?'Book':'Buds')+' ↗';article.classList.remove('changing');},180);
+
  root.querySelector('#previous').disabled=next===0;root.querySelector('#next').textContent=next===5?'В каталог ↓':'Далее →';root.querySelector('#pause').hidden=next>2;
 }
 root.querySelector('#skip').onclick=exitStory;
@@ -28,7 +41,7 @@ root.querySelector('#skip').onclick=exitStory;
 function scrollToScene(index){if(index>5){exitStory();return;}const start=root.getBoundingClientRect().top+scrollY;const travel=root.offsetHeight-root.querySelector('.page-stage').offsetHeight;window.scrollTo({top:start+Math.max(0,index)/6*travel+2,behavior:media.matches?'instant':'smooth'});}
 root.querySelector('#previous').onclick=()=>scrollToScene(sceneIndex-1);root.querySelector('#next').onclick=()=>scrollToScene(sceneIndex+1);
 const pause=root.querySelector('#pause');pause.textContent=paused?'Продолжить':'Пауза';pause.onclick=()=>{paused=!paused;pause.textContent=paused?'Продолжить':'Пауза';};
-function syncScroll(){const rect=root.getBoundingClientRect(),travel=root.offsetHeight-root.querySelector('.page-stage').offsetHeight;const progress=Math.max(0,Math.min(1,-rect.top/Math.max(1,travel)));select(Math.min(5,Math.floor(progress*6)));root.dataset.progress=progress.toFixed(3);}
+function syncScroll(){const rect=root.getBoundingClientRect(),travel=root.offsetHeight-root.querySelector('.page-stage').offsetHeight;const progress=Math.max(0,Math.min(1,-rect.top/Math.max(1,travel)));select(Math.min(5,Math.floor(progress*6)));updateText(progress);root.dataset.progress=progress.toFixed(3);}
 listen(window,'scroll',syncScroll,{passive:true});listen(window,'resize',syncScroll,{passive:true});
 root.dataset.scene='0';root.querySelectorAll('.story-colors,.story-book,.story-buds').forEach(el=>el.setAttribute('aria-hidden','true'));
 syncScroll();

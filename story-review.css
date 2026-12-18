@@ -4,3 +4,8 @@
 .story-products>img,.story-colors{visibility:hidden;transition:transform 1s cubic-bezier(.22,1,.36,1),opacity .3s}
 .page-story[data-scene="3"] .story-colors,.page-story[data-scene="4"] .story-book,.page-story[data-scene="5"] .story-buds{visibility:visible}
 .page-story[data-scene="3"] canvas,.page-story[data-scene="4"] canvas,.page-story[data-scene="5"] canvas{visibility:hidden}
+
+/* Text position follows document scroll, with no timed replacement. */
+.story-text-rail{position:absolute;left:7%;top:18%;bottom:17%;width:36%;overflow:hidden;z-index:2;pointer-events:none;mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
+.page-story .story-text-rail article{left:0;top:50%;width:100%;margin:0;transition:none;will-change:transform,opacity}
+@media(max-width:700px){.story-text-rail{top:13%;bottom:auto;height:32%;width:86%}.page-story .story-text-rail article{top:50%;width:100%}}
