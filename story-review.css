@@ -1,0 +1,6 @@
+/* Native document scroll is the sole owner of page movement. */
+.page-story{height:700svh;overflow:visible;position:relative}.page-story .page-stage{position:sticky;top:0;height:100svh;min-height:0;overflow:hidden}.page-story canvas{touch-action:auto!important}.page-story .story-offer{z-index:4}.page-story article{top:27%}.page-story .story-controls{bottom:20px}@media(max-width:700px){.page-story{height:640svh}.page-story article{top:15%}.page-story .page-stage{height:100svh;min-height:0}.story-products{inset:45% 4% 12%}}@media(max-height:560px) and (min-width:701px){.page-story article{top:22%}.page-story article h2{font-size:30px}.page-story article p{font-size:14px}.story-offer{padding:7px 5%}}
+/* Outgoing product layers never overlap the next product. */
+.story-products>img,.story-colors{visibility:hidden;transition:transform 1s cubic-bezier(.22,1,.36,1),opacity .3s}
+.page-story[data-scene="3"] .story-colors,.page-story[data-scene="4"] .story-book,.page-story[data-scene="5"] .story-buds{visibility:visible}
+.page-story[data-scene="3"] canvas,.page-story[data-scene="4"] canvas,.page-story[data-scene="5"] canvas{visibility:hidden}
