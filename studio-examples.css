@@ -50,8 +50,9 @@
 @media(prefers-reduced-motion:no-preference){.sample-copy,.sample-total{animation:enter .32s both}}
 @media(max-width:760px){
  .examples{margin-block:56px}
- .sectors{gap:6px;margin:20px 0 16px}
- .sectors button,.sample-options button{padding:9px 12px;font-size:13px}
+ .sectors{flex-wrap:nowrap;gap:clamp(3px,1vw,6px);margin:20px 0 16px}
+ .sectors button{flex:1 0 auto;white-space:nowrap;min-height:44px;padding:8px 2px;font-size:clamp(10px,2.95vw,13px);letter-spacing:-.025em}
+ .sample-options button{padding:9px 12px;font-size:13px}
  .industry,.purpose,.routes,.ledger{grid-template-columns:1fr}
  .portrait{width:100%;max-width:440px;justify-self:center}
  .sample-copy{padding:24px 20px}
