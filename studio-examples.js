@@ -3,7 +3,7 @@ import {money,resolve,escapeHTML as esc} from './core.js?v=20261214-v13';
 
 const phone=PRODUCTS.find(p=>p.id==='phone');
 const sectors=[
- {label:'Электроника',name:'Меридиам Phone',field:'Память',picture:'Серебристый телефон Меридиам',
+ {label:'Электроника',name:phone.name,field:'Память',picture:'Серебристый телефон Меридиам',
   why:'Объясняем разницу между версиями прямо у цены. Покупателю проще решить, стоит ли доплачивать за память.',
   options:phone.variants.map((v,i)=>[v.label,v.price,i?'Для тех, кто часто снимает видео и хранит оригиналы на телефоне.':'Для приложений, музыки и фотографий с копией в облаке.'])},
  {label:'Мебель',name:'Кресло «Контур»',field:'Обивка',picture:'Оливковое кресло с округлыми подлокотниками',
@@ -46,7 +46,7 @@ export function examples(){
  <div role="group" class="sectors" aria-label="Направление бизнеса">${segments(sectors.map(x=>x.label),sector,'sector')}</div>
  <div id="sample"></div>
  <details class="decisions"><summary>Как устроен путь к заказу</summary>
- <div class="routes"><div><h3>Выбор</h3><p>В карточке Phone можно сравнить две версии и увидеть только различия.</p><a href="#/product/phone">Выбрать версию ↗</a></div>
+ <div class="routes"><div><h3>Выбор</h3><p>В карточке mPhone можно сравнить две версии и увидеть только различия.</p><a href="#/product/phone">Выбрать версию ↗</a></div>
  <div><h3>Комплект</h3><p>К ноутбуку можно добавить наушники и сразу увидеть общую стоимость.</p><a href="#/product/book">Собрать комплект ↗</a></div>
  <div><h3>Обработка</h3><p>Оформите тестовый заказ и посмотрите, каким его увидит менеджер.</p><button data-desk="open">Панель заказов ↗</button></div></div></details>
  </section>`;

@@ -180,3 +180,6 @@ footer .studio-name{font-size:17px}
  .reveal li{font-size:16px}
  .reveal p{font-size:14px}
 }
+
+#toast.actionable button{background:#fff;color:#19273a;border:1px solid #d9dee6}
+#toast.actionable button:hover{background:#e4eaf2}
