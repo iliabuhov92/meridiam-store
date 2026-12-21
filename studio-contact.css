@@ -2,7 +2,7 @@
  --panel:#fafbfd;--text:#19283c;--sub:#53647a;--line:#cdd6e2;--pressed:#e4eaf1;
  --gap:max(16px,env(safe-area-inset-bottom));--lift:0px;
  --shadow:0 8px 28px #16274221,0 2px 6px #1627420b;
- position:fixed;z-index:45;left:max(20px,env(safe-area-inset-left));bottom:calc(var(--gap) + var(--lift));
+ position:fixed;z-index:45;right:max(20px,env(safe-area-inset-right));bottom:calc(var(--gap) + var(--lift));
  color:var(--text);font-size:14px;line-height:1.3
 }
 .playing:not(.light) .communication{
@@ -15,24 +15,24 @@
 .communication .contact-toggle,.communication #contactLink{
  background:linear-gradient(135deg,#2b3c54,#142133);color:white;border:1px solid #46556a
 }
-.communication .contact-toggle{gap:8px;box-shadow:var(--shadow);padding:0 17px;font-weight:500}
+.communication .contact-toggle{width:56px;height:56px;border-radius:50%;box-shadow:var(--shadow)}
 .playing:not(.light) .communication .contact-toggle{
  background:linear-gradient(135deg,#fff,#c9d3df);color:#17273d;border-color:#f5f8ff
 }
-.communication svg{width:21px;height:21px}
+.communication svg{width:23px;height:23px}
 .communication .contact-rail,.communication .phone-panel,.communication .contact-label{
  position:absolute;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow)
 }
 .communication [hidden],body:has(dialog[open]) .communication{display:none}
-.contact-rail,.phone-panel{bottom:56px;max-height:calc(100dvh - var(--gap) - var(--lift) - 68px)}
-.contact-rail{display:flex;flex-direction:column;gap:5px;left:0;padding:6px;border-radius:32px}
+.contact-rail,.phone-panel{bottom:calc(100% + 10px);max-height:calc(100dvh - var(--gap) - var(--lift) - 78px)}
+.contact-rail{display:flex;flex-direction:column;gap:5px;right:calc(50% - 29px);padding:6px;border-radius:32px}
 .contact-rail button{position:relative;width:44px;min-height:40px;border-color:transparent}
 .communication button:is(:hover,[aria-expanded=true]),.communication a:hover{background:var(--pressed);border-color:var(--line)}
 .communication .contact-toggle:is(:hover,[aria-expanded=true]),.communication #contactLink:hover{background:#344a65;color:white}
 .max-mark{font-size:11px;font-weight:700}
-.communication .contact-label{left:55px;white-space:nowrap;padding:9px 12px;font-size:13px;border-radius:12px;pointer-events:none}
+.communication .contact-label{right:55px;white-space:nowrap;padding:9px 12px;font-size:13px;border-radius:12px;pointer-events:none}
 .communication:has(.phone-panel:not([hidden])) .contact-label{visibility:hidden}
-.phone-panel{display:grid;gap:10px;left:68px;width:min(275px,calc(100vw - 102px));padding:16px;border-radius:19px;overflow:auto;overscroll-behavior:contain}
+.phone-panel{display:grid;gap:10px;right:68px;width:min(275px,calc(100vw - 102px));padding:16px;border-radius:19px;overflow:auto;overscroll-behavior:contain}
 .phone-panel strong{font-size:16px;overflow-wrap:anywhere;font-weight:550;user-select:text}
 .phone-panel span{color:var(--sub);font-size:13px}
 .phone-panel #copyStatus:empty{display:none}
@@ -42,8 +42,8 @@
  .communication .contact-rail,.communication .phone-panel{animation:enter .22s both}
 }
 @media(max-width:760px){
- .communication{left:max(12px,env(safe-area-inset-left));--gap:max(12px,env(safe-area-inset-bottom))}
- .communication .contact-toggle{height:44px;padding:0 13px;gap:6px;font-size:13px}
+ .communication{right:max(12px,env(safe-area-inset-right));--gap:max(12px,env(safe-area-inset-bottom))}
+ .communication .contact-toggle{width:50px;height:50px}
  .has-mobile-buy .communication{--lift:78px}
  body:has(#toast.show) .communication{visibility:hidden;pointer-events:none}
  footer{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
