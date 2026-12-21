@@ -51,13 +51,53 @@ export function examples(){
  <div><h3>Обработка</h3><p>Оформите тестовый заказ и посмотрите, каким его увидит менеджер.</p><button data-desk="open">Панель заказов ↗</button></div></div></details>
  </section>`;
 }
+const variants={
+ 1:[['chair-boucle','Кресло «Контур» в оливковом букле'],['chair-velour','Кресло «Контур» в изумрудном велюре']],
+ 3:[15,30,50].map(ml=>['serum-'+ml,'Сыворотка «Роса», '+ml+' мл']),
+ 4:[['ring-silver','Кольцо «Волна» из серебра'],['ring-white','Кольцо «Волна» из белого золота']]
+};
+function portrait(s,choice){
+ const photos=variants[sector];
+ if(!photos)return `<div class="portrait"><img loading="lazy" decoding="async" alt="${s.picture}" src="${sector?'showcase/industries.jpg':'phone-silver.png'}"></div>`;
+ return `<div class="portrait variants">${photos.map(([file,label],i)=>
+  `<img src="showcase/${file}.webp" loading="lazy" decoding="async" alt="${label}" aria-hidden="${i!==choice}" class="${i===choice?'current':''}">`).join('')}</div>`;
+}
+async function switchPhoto(i){
+ const frame=document.querySelector('#sample .variants');
+ if(!frame)return;
+ const target=frame.children[i];
+ frame.dataset.choice=i;
+ if(target.classList.contains('current')){target.hidden=false;delete frame.dataset.error;frame.removeAttribute('role');return}
+ target.loading='eager';
+ try{await target.decode()}catch{
+  if(frame.isConnected&&frame.dataset.choice===String(i)){
+   frame.querySelector('.current').hidden=true;
+   frame.setAttribute('role','status');
+   frame.dataset.error='Фото не загрузилось. Нажмите на вариант ещё раз.';
+  }
+  return;
+ }
+ if(!frame.isConnected||frame.dataset.choice!==String(i))return;
+ delete frame.dataset.error;
+ frame.removeAttribute('role');
+ for(const photo of frame.children){
+  photo.hidden=false;
+  photo.classList.toggle('current',photo===target);
+  photo.setAttribute('aria-hidden',photo!==target);
+ }
+ if(sector===4&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  frame.classList.remove('glint');
+  void frame.offsetWidth;
+  frame.classList.add('glint');
+ }
+}
 const sizes=['16','16,5','17','17,5','18'];
 export function drawSample(){
  const area=document.querySelector('#sample');
  if(!area)return;
  const s=sectors[sector],choice=choices[sector];
  area.innerHTML=`<article class="industry theme-${sector}">
- <div class="portrait"><img loading="lazy" decoding="async" alt="${s.picture}" src="${sector?'showcase/industries.jpg':'phone-silver.png'}"></div>
+ ${portrait(s,choice)}
  <div class="sample-copy"><small>Пример витрины · ${s.label}</small><h3>${s.name}</h3>
  <div class="sample-options" role="group" aria-label="${s.field}"><span>${s.field}</span>${segments(s.options.map(x=>x[0]),choice,'sampleopt')}</div>
  ${sector===4?`<label>Размер <select id="ring-size">${sizes.map(x=>`<option ${x===ring?'selected':''}>${x}</option>`).join('')}</select></label>`:''}
@@ -68,6 +108,7 @@ export function drawSample(){
 }
 function updateOption(){
  const i=choices[sector], [,price,description]=sectors[sector].options[i];
+ switchPhoto(i);
  document.querySelectorAll('[data-sampleopt]').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
  document.querySelector('.sample-total').innerHTML=`<p>${description}</p>${priceLine(sector===0?"phone":slugs[sector],price)}`;
 }

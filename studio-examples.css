@@ -93,3 +93,12 @@
 @media(prefers-reduced-motion:no-preference){
  :is(.buybox,.sample-total) .price-caption{animation:enter .32s both}
 }
+
+/* Keep the previous image opaque beneath the incoming frame. */
+.portrait.variants img{inset:0;width:100%;height:100%;opacity:0;transition:opacity 0s .52s}
+.portrait.variants img.current{opacity:1;z-index:1;transition:opacity .52s cubic-bezier(.25,.65,.25,1)}
+.portrait.variants img[aria-hidden=true]{pointer-events:none}
+.variants[data-error]::before{content:attr(data-error);position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12%;background:var(--paper);color:var(--accent);z-index:3}
+.theme-4 .variants.glint::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;clip-path:ellipse(32% 21% at 51% 48%);background:linear-gradient(112deg,transparent 42%,#fffcf448 49%,#fff8 50%,transparent 54%) 100% 0/300% 100% no-repeat;mix-blend-mode:overlay;animation:ring-light .65s ease-in-out both}
+@keyframes ring-light{from{background-position:100% 0;opacity:0}45%{opacity:1}to{background-position:0 0;opacity:0}}
+@media(prefers-reduced-motion:reduce){.portrait.variants img,.portrait.variants img.current{transition:none}.theme-4 .variants.glint::after{animation:none;display:none}}
