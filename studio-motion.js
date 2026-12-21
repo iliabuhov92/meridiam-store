@@ -15,7 +15,7 @@ export function mountStory(root){
  gsap.registerPlugin(ScrollTrigger);
  body.classList.add('playing');
  const ready=new Map([[0,phone.src]]);
- let dead=false,activeFrame=0,active=-1,shop=false,progress=0,layout,trigger;
+ let dead=false,activeFrame=0,active=-1,shop=false,progress=0,layout;
  const slow=navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'');
  async function load(){
   const queue=slow?[120]:[120,64,32,96,16,48,80,112,8,24,40,56,72,88,104];
@@ -49,8 +49,10 @@ export function mountStory(root){
  function paint(t){
   if(dead||!layout)return;
   progress=t;
-  t=Math.min(1,t/.90);
-  const day=part(t,.085,.23),phase=t<.153?0:t<.493?1:t<.81?2:3;
+
+  const day=part(t,.085,.23);
+  // Leave room for the handset to clear the incoming copy in both directions.
+  const phase=t<.105?0:t>=.228&&t<.482?1:t>=.68&&t<.802?2:3;
   const open=t>=(shop ? .955 : .975);
   if(open!==shop||active===-1){
    shop=open;body.classList.remove("settled");if(shop)setTimeout(()=>{if(shop&&!dead)body.classList.add("settled")},720);body.classList.toggle('shopping',shop);
@@ -59,9 +61,9 @@ export function mountStory(root){
    if(!shop&&catalog.querySelectorAll('.card').length!==3)root.dispatchEvent(new Event('restoreline'));
    pose();
   }
+  body.classList.toggle('light',day>.5);
   if(active!==phase){
    active=phase;
-   body.classList.toggle('light',phase>0);
    captions.forEach((el,i)=>el.classList.toggle('on',i===phase));
   }
   if(open)return;
@@ -81,10 +83,89 @@ export function mountStory(root){
   });
   landing.style.setProperty('--spread',part(t,.885,.975));
  }
+ // Only complete compositions can be resting positions. Scroll distance never
+ // controls the intermediate pose, even when momentum outlasts a transition.
+ const stops=[0,.445,.766,.98],last=stops.length-1;
  const state={p:0};
- const timeline=gsap.timeline({paused:true,onUpdate:()=>paint(state.p)}).to(state,{p:1,duration:1,ease:'none'});
+ const events=new AbortController();
+ const listen=(target,type,fn,passive=true)=>target.addEventListener(type,fn,{passive,signal:events.signal});
+ let index=0,tween=null,lastWheel=-Infinity,consumed=false,total=0,touch=null;
+ let span=root.offsetHeight-stage.offsetHeight;
+ const topFor=i=>Math.round(root.offsetTop+span*i/last);
+ const align=()=>window.scrollTo({top:topFor(index),behavior:'instant'});
+ const blocked=()=>!!document.querySelector('dialog[open]');
+ function jump(i,animate=true){
+  if(dead)return;
+  tween?.kill();tween=null;
+  const prev=index;
+  index=i;
+  align();
+  if(!animate||prev===i){
+   state.p=stops[i];paint(state.p);return;
+  }
+  tween=gsap.to(state,{
+   p:stops[i],duration:[1.26,1.06,.87][Math.min(prev,i)],ease:'none',
+   onUpdate:()=>paint(state.p),
+   onComplete:()=>{state.p=stops[i];paint(state.p);tween=null}
+  });
+ }
+ function step(direction){
+  if(!tween&&direction&&index+direction>=0&&index+direction<=last)jump(index+direction);
+ }
+ const inStore=dy=>index===last&&!tween&&(dy>0||window.scrollY>topFor(last)+2);
+ listen(root,'openstore',()=>jump(last,false));
+ listen(window,'wheel',e=>{
+  if(blocked()||e.defaultPrevented||e.ctrlKey||e.metaKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  const now=performance.now(),dy=e.deltaY;
+  if(now-lastWheel>175){consumed=false;total=0}
+  lastWheel=now;
+  if(!consumed&&inStore(dy))return;
+  if(e.cancelable)e.preventDefault();
+  if(consumed||tween){consumed=true;return}
+  total+=dy*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+  if(Math.abs(total)<4)return;
+  consumed=true;
+  step(Math.sign(total));
+ },false);
+ listen(window,'touchstart',e=>{
+  touch=null;
+  if(blocked()||e.touches.length!==1)return;
+  const finger=e.touches[0];
+  touch={x:finger.clientX,y:finger.clientY,used:!!tween,native:false};
+ });
+ listen(window,'touchmove',e=>{
+  if(!touch||e.touches.length!==1||touch.native||blocked())return;
+  const dx=touch.x-e.touches[0].clientX,dy=touch.y-e.touches[0].clientY;
+  if(!touch.used&&(Math.abs(dx)>Math.abs(dy)||inStore(dy))){touch.native=true;return}
+  if(e.cancelable)e.preventDefault();
+  if(touch.used||Math.abs(dy)<12)return;
+  touch.used=true;step(Math.sign(dy));
+ },false);
+ listen(window,'touchend',()=>{touch=null});
+ listen(window,'touchcancel',()=>{touch=null});
+ listen(window,'keydown',e=>{
+  if(e.defaultPrevented||blocked()||e.ctrlKey||e.metaKey||e.altKey||
+     e.target.closest('input,textarea,select,[contenteditable]')||
+     (e.key===' '&&e.target.closest('a,button')))return;
+  const dy=({ArrowDown:1,ArrowUp:-1,PageDown:1,PageUp:-1,' ':e.shiftKey?-1:1})[e.key];
+  if(!dy||inStore(dy))return;
+  e.preventDefault();if(!e.repeat)step(dy);
+ },false);
+ // Scrollbars, assistive technology and the native return from the shop.
+ listen(window,'scroll',()=>{
+  if(dead||blocked())return;
+  const distance=scrollY-topFor(index);
+  if(Math.abs(distance)<=2||(index===last&&distance>0&&!tween))return;
+  if(tween){align();return}
+  if(index===last&&distance<0){
+   if(touch)touch.used=true;
+   consumed=true;lastWheel=performance.now();step(-1);return;
+  }
+  const nearest=Math.max(0,Math.min(last,Math.round((scrollY-root.offsetTop)*last/span)));
+  if(nearest!==index)jump(nearest,false);
+  else align();
+ });
  pose();paint(0);
- trigger=ScrollTrigger.create({trigger:root,start:'top top',end:()=>'+='+(root.offsetHeight-stage.offsetHeight),animation:timeline,scrub:true,onRefresh:()=>{pose();paint(state.p)}});
  const outro=gsap.fromTo('.screenWrap',{
   scale:()=>innerWidth<=760?1.27:2.56,xPercent:()=>innerWidth<=760?0:60,yPercent:0
  },{scale:1,xPercent:0,yPercent:0,ease:'power1.out',scrollTrigger:{
@@ -94,12 +175,20 @@ export function mountStory(root){
  const copy=gsap.from('.closing',{opacity:0,y:28,duration:.44,scrollTrigger:{trigger:'.outro',start:'top 26%',toggleActions:'play none none reverse'}});
  const hideHeader=()=>body.classList.toggle('in-finish',document.querySelector('.finish').getBoundingClientRect().top<innerHeight*.4);
  window.addEventListener('scroll',hideHeader,{passive:true});
- const resize=new ResizeObserver(()=>{if(!dead){pose();paint(state.p)}});
+ const resize=new ResizeObserver(()=>{if(!dead){
+   const nextSpan=root.offsetHeight-stage.offsetHeight;
+   if(nextSpan!==span){
+    const atStop=Math.abs(scrollY-topFor(index))<3;
+    span=nextSpan;
+    if(index!==last||atStop)align();
+   }
+   pose();paint(state.p)
+  }});
  resize.observe(landing);resize.observe(stage);
  load();
  return ()=>{
   if(dead)return;dead=true;resize.disconnect();window.removeEventListener('scroll',hideHeader);body.classList.remove('in-finish');
-  trigger.kill();timeline.kill();for(const tween of [outro,copy]){tween.scrollTrigger.kill();tween.kill()}
+  events.abort();tween?.kill();for(const tween of [outro,copy]){tween.scrollTrigger.kill();tween.kill()}
   ready.clear();body.classList.remove("settled",'closing-view','playing','presenting','light','shopping');
  };
 }

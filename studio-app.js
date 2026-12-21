@@ -1,5 +1,5 @@
 const showcaseHTML = document.getElementById('main').innerHTML;
-import {mountStory} from './studio-motion.js?v=studio1';
+import {mountStory} from './studio-motion.js?v=step2';
 let disposeStory=()=>{};
 import {PRODUCTS,colorsFor} from './products.js?v=20261214-v13';
 import {findProduct,money,escapeHTML as esc,keyOf,resolve,cleanCart,total,addItem,toggleComparison,filterProducts,loadState} from './core.js?v=20261214-v13';
@@ -110,7 +110,7 @@ function servicePage(id){stopViewer();const page=SERVICE_PAGES[id];$('#main').in
 function goShop(){
  const runway=$('.runway');
  if(!runway)return;if(document.body.classList.contains('basic')){document.querySelector('#landing').scrollIntoView();return;}
- window.scrollTo({top:runway.offsetTop+runway.offsetHeight-$('.stage').offsetHeight,behavior:'instant'});
+ runway.dispatchEvent(new Event('openstore'));
  window.ScrollTrigger?.update();
 }
 document.addEventListener('pointerover',e=>{
