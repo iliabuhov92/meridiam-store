@@ -1,7 +1,7 @@
 import './studio-brand.js?v=mline1';
 import {priceLine,examples,drawSample,recordOrder,setupExamples,resetOrders} from './studio-examples.js?v=mline1';
 const showcaseHTML = document.getElementById('main').innerHTML;
-import {mountStory} from './studio-motion.js?v=step2';
+import {mountStory} from './studio-motion.js?v=return1';
 let disposeStory=()=>{};
 import {PRODUCTS,colorsFor} from './products.js?v=20261214-v13';
 import {findProduct,money,escapeHTML as esc,keyOf,resolve,cleanCart,total,addItem,toggleComparison,filterProducts,loadState} from './core.js?v=20261214-v13';

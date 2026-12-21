@@ -99,7 +99,8 @@ export function mountStory(root){
   tween?.kill();tween=null;
   const prev=index;
   index=i;
-  align();
+  returningUntil=0;
+  align();previousY=scrollY;
   if(!animate||prev===i){
    state.p=stops[i];paint(state.p);return;
   }
@@ -112,14 +113,31 @@ export function mountStory(root){
  function step(direction){
   if(!tween&&direction&&index+direction>=0&&index+direction<=last)jump(index+direction);
  }
- const inStore=dy=>index===last&&!tween&&(dy>0||window.scrollY>topFor(last)+2);
+ // Use a small entry zone instead of requiring an exact pixel at the seam.
+ const entryZone=()=>Math.max(48,Math.min(88,stage.clientHeight*.10));
+ const inStore=dy=>index===last&&!tween&&(dy>0||window.scrollY>topFor(last)+entryZone());
+ let returningUntil=0,previousY=scrollY;
+ function markReturn(){
+  returningUntil=performance.now()+450;
+ }
+ function returnToStory(){
+  returningUntil=0;
+  if(touch)touch.used=true;
+  consumed=true;lastWheel=performance.now();
+  step(-1);
+ }
  listen(root,'openstore',()=>jump(last,false));
  listen(window,'wheel',e=>{
   if(blocked()||e.defaultPrevented||e.ctrlKey||e.metaKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
   const now=performance.now(),dy=e.deltaY;
-  if(now-lastWheel>175){consumed=false;total=0}
+  if(now-lastWheel>175||(index===last&&!tween&&dy<0&&total>0)){
+   consumed=false;total=0;
+  }
   lastWheel=now;
-  if(!consumed&&inStore(dy))return;
+  if(!consumed&&inStore(dy)){
+   if(dy<0)markReturn();else returningUntil=0;
+   return;
+  }
   if(e.cancelable)e.preventDefault();
   if(consumed||tween){consumed=true;return}
   total+=dy*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
@@ -134,11 +152,15 @@ export function mountStory(root){
   touch={x:finger.clientX,y:finger.clientY,used:!!tween,native:false};
  });
  listen(window,'touchmove',e=>{
-  if(!touch||e.touches.length!==1||touch.native||blocked())return;
+  if(!touch||e.touches.length!==1||blocked())return;
   const dx=touch.x-e.touches[0].clientX,dy=touch.y-e.touches[0].clientY;
+  if(!touch.used&&index===last&&Math.abs(dy)>Math.abs(dx)){
+   if(dy<0)markReturn();else returningUntil=0;
+  }
+  if(touch.native)return;
   if(!touch.used&&(Math.abs(dx)>Math.abs(dy)||inStore(dy))){touch.native=true;return}
   if(e.cancelable)e.preventDefault();
-  if(touch.used||Math.abs(dy)<12)return;
+  if(touch.used||Math.abs(dy)<(index===last?8:12))return;
   touch.used=true;step(Math.sign(dy));
  },false);
  listen(window,'touchend',()=>{touch=null});
@@ -154,12 +176,18 @@ export function mountStory(root){
  // Scrollbars, assistive technology and the native return from the shop.
  listen(window,'scroll',()=>{
   if(dead||blocked())return;
+  const movingUp=scrollY<previousY;
+  previousY=scrollY;
   const distance=scrollY-topFor(index);
+  // A native swipe may stop just short of the top. Finish that same gesture.
+  if(index===last&&!tween&&movingUp&&performance.now()<returningUntil){
+   if(distance<=entryZone()){returnToStory();return}
+   markReturn();
+  }
   if(Math.abs(distance)<=2||(index===last&&distance>0&&!tween))return;
   if(tween){align();return}
   if(index===last&&distance<0){
-   if(touch)touch.used=true;
-   consumed=true;lastWheel=performance.now();step(-1);return;
+   returnToStory();return;
   }
   const nearest=Math.max(0,Math.min(last,Math.round((scrollY-root.offsetTop)*last/span)));
   if(nearest!==index)jump(nearest,false);
