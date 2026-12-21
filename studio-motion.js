@@ -14,6 +14,8 @@ export function mountStory(root){
  }
  gsap.registerPlugin(ScrollTrigger);
  body.classList.add('playing');
+ const origin=document.createElement("div");
+ origin.className="origin";world.append(origin);
  const ready=new Map([[0,phone.src]]);
  let dead=false,activeFrame=0,active=-1,shop=false,progress=0,layout;
  const slow=navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'');
@@ -29,12 +31,11 @@ export function mountStory(root){
   const w=stage.clientWidth,h=stage.clientHeight,m=w<=760;
   const box=(x,y,size,ratio=1)=>[x*w-size/2,y*h-size/ratio/2,size,size/ratio];
   const ph=Math.min(w*(m?.63:.51),h*(m?.36:.61));
-  const macro=Math.min(w*(m?1.36:.94),h*(m?.75:1.8));
+  const start=origin.getBoundingClientRect(),bounds=stage.getBoundingClientRect();
   const mid=m?.61:.66;
-  const source=[[(m?.5:.745)*w-macro/2,(m?.36:.18)*h,macro,macro*4/3],box(.3,mid,1),box(.72,mid,1)];
+  const source=[[start.left-bounds.left,start.top-bounds.top,start.width,start.height],box(.3,mid,1),box(.72,mid,1)];
   const next=[box(m?.5:.26,m?.737:.51,ph,.75),box(m?.48:.26,m?.75:.52,ph*.6),box(.75,mid,1)];
   const line=[box(m?.17:.2,mid,Math.min(w*(m?.35:.27),h*.36),.75),box(.5,mid,Math.min(w*(m?.54:.43),h*.54)),box(m?.84:.81,mid,Math.min(w*(m?.32:.25),h*.34))];
-  const bounds=stage.getBoundingClientRect();
   const target=props.map((_,i)=>{
    const img=catalog.querySelectorAll('.card-image img:first-child')[i];
    if(!img)return line[i];
@@ -78,7 +79,7 @@ export function mountStory(root){
   props.forEach((el,i)=>{
    const step=i===2?part(t,.61,.76):line;
    const [x,y,width,height]=mix(mix(mix(source[i],next[i],first),group[i],step),target[i],end);
-   gsap.set(el,{x,y,width,height,force3D:true,opacity:i?Math.min(1,step*4):1});
+   gsap.set(el,{x,y,width,height,autoRound:false,force3D:true,opacity:i?Math.min(1,step*4):1});
    el.style.setProperty('--shadow',day*(1-end));
   });
   landing.style.setProperty('--spread',part(t,.885,.975));
@@ -215,7 +216,7 @@ export function mountStory(root){
  resize.observe(landing);resize.observe(stage);
  load();
  return ()=>{
-  if(dead)return;dead=true;resize.disconnect();window.removeEventListener('scroll',hideHeader);body.classList.remove('in-finish');
+  if(dead)return;dead=true;origin.remove();resize.disconnect();window.removeEventListener('scroll',hideHeader);body.classList.remove('in-finish');
   events.abort();tween?.kill();for(const tween of [outro,copy]){tween.scrollTrigger.kill();tween.kill()}
   ready.clear();body.classList.remove("settled",'closing-view','playing','presenting','light','shopping');
  };
