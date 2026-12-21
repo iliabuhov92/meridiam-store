@@ -1,4 +1,0 @@
-import assert from 'node:assert/strict';import {createMotion} from './motion.mjs';
-const m=createMotion(),step=n=>{for(let i=0;i<n;i++)m.tick(1/60);return m.tick(0);};
-const a=m.tick(0);assert(step(120).angle>a.angle);const b=m.tick(0);m.select(1);assert.equal(m.tick(0).angle,b.angle);const front=step(120);assert.equal(front.zoom,.2);assert(Math.abs(Math.cos(front.angle)+Math.cos(.09))<1e-8);assert.deepEqual(step(60),front);
-m.select(2);step(20);const interrupted=m.tick(0);m.select(0);assert.equal(m.tick(0).angle,interrupted.angle);assert.equal(m.tick(0).zoom,interrupted.zoom);step(120);m.select(2);const end=step(120);assert.equal(end.zoom,.72);assert.equal(end.focus,.29);assert.deepEqual(step(60),end);console.log('PASS continuous opening, stable screen, camera arrival, interruption continuity');

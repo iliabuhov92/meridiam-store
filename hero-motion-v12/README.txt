@@ -1,1 +1,0 @@
-Meridiam Phone hero v12. Render with Blender render.py, then encode.py with MERIDIAM_FFMPEG set. Keep phone-study-v2 next to hero-motion-v12. 81 unique frames; forward + reversed rotation + hold = 144 frames, 6 seconds. Own project geometry.

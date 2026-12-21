@@ -1,1 +1,0 @@
-Meridiam Phone cinematic hero v13. Render with Blender render.py, then encode.py with MERIDIAM_FFMPEG set. Keep phone-study-v2 next to hero-motion-v13. 121 unique frames; 216 frames total at 24fps, 9 seconds. Eased three-second rotation, two-second travelling reflection, subtle 78-to-81mm lens animation, reverse rotation and rear hold. Own project geometry.
