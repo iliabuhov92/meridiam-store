@@ -29,7 +29,7 @@
     showFailure(true);
     return;
   }
-  import('./studio-app.js?v=voice1').then(() => {
+  import('./studio-app.js?v=sectors1').then(() => {
     document.documentElement.dataset.appReady = 'true';
   }).catch(error => {
     console.error('Meridiam Store startup failed:', error);
