@@ -69,3 +69,27 @@
  .presenting.shopping.at-examples .header:not(:focus-within){height:56px}
  .presenting.shopping.at-examples .header:not(:focus-within) .search-wrap{display:none}
 }
+
+/* Keep the numeric demo amount separate from the editorial caption. */
+.price-line{display:grid;justify-items:start;gap:5px;line-height:1.18;min-width:0}
+.demo-price{font-size:14px;font-weight:400;letter-spacing:.015em;color:#687585;text-decoration:line-through 1px #98a3b2;white-space:nowrap}
+.theme-4 .demo-price{color:#c0ccda;text-decoration-color:#99a9be}
+.price-caption{font-size:clamp(16px,1.37vw,20px);font-weight:550;letter-spacing:-.025em;text-wrap:balance}
+.sample-total .price-caption,.buybox .price-caption{font-size:clamp(22px,2.1vw,32px);font-family:var(--face,inherit);font-weight:500}
+.sample-total .demo-price,.buybox .demo-price{font-size:16px}
+.card-bottom .button-link{flex:none}
+@media(min-width:761px) and (max-width:1080px){
+ #catalog .card-bottom{flex-direction:column;align-items:stretch}
+ #catalog .price-caption{min-height:2.36em}
+}
+@media(max-width:760px){
+ #catalog .card-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .price-caption{font-size:14px}.demo-price{font-size:12px}
+ #catalog .card-bottom .button-link{padding:9px 7px}
+}
+@media(max-width:370px){
+ #catalog .card-bottom{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:no-preference){
+ :is(.buybox,.sample-total) .price-caption{animation:enter .32s both}
+}

@@ -20,6 +20,20 @@ const sectors=[
   options:[['Серебро',12500,'Серебро 925 пробы. Полированная поверхность.'],['Белое золото',84500,'Белое золото 585 пробы. Изготовление на заказ.']]}
 ];
 const slugs=['tech','furniture','fashion','beauty','jewelry'];
+const phrases={
+ phone:'Цена, которая на связи',
+ book:'Окупится в работе',
+ buds:'Звучит выгодно',
+ furniture:'Комфортная цена',
+ fashion:'Цена по фигуре',
+ beauty:'Цена гладкой кожи',
+ jewelry:'Её улыбка того стоит'
+};
+export function priceLine(key,amount,from=false){
+ const label=phrases[key];
+ if(!label)return money(amount);
+ return `<span class="price-line"><span class="demo-price" aria-label="Демоцена ${from?'от ':''}${money(amount)}">${from?'от ':''}${money(amount)}</span><span class="price-caption">${label}&nbsp;₽</span></span>`;
+}
 const initial=slugs.indexOf(new URLSearchParams(location.search).get('example'));
 let sector=initial<0?1:initial,ring='17';
 const choices=sectors.map(()=>0);
@@ -55,7 +69,7 @@ export function drawSample(){
 function updateOption(){
  const i=choices[sector], [,price,description]=sectors[sector].options[i];
  document.querySelectorAll('[data-sampleopt]').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
- document.querySelector('.sample-total').innerHTML=`<p>${description}</p><strong>${money(price)}</strong>`;
+ document.querySelector('.sample-total').innerHTML=`<p>${description}</p>${priceLine(sector===0?"phone":slugs[sector],price)}`;
 }
 function linkForExample(){
  const url=new URL(location.href);
